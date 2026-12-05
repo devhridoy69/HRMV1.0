@@ -1661,11 +1661,11 @@ select:focus, .input-date:focus, input[type="date"]:focus{
       </div>
     </div>
     <div class="login-title">Sign in to workspace</div>
-    <div class="login-sub">Default: admin@local / admin123</div>
+    <div class="login-sub">Default: admin / admin</div>
     <div class="login-error" id="loginError"></div>
     <div class="field" style="margin-bottom:14px;">
-      <label for="loginEmail">Work email</label>
-      <input id="loginEmail" type="email" placeholder="you@company.com" autocomplete="username">
+      <label for="loginEmail">Username</label>
+      <input id="loginEmail" type="text" placeholder="admin" autocomplete="username">
     </div>
     <div class="field" style="margin-bottom:20px;">
       <label for="loginPassword">Password</label>
@@ -2560,13 +2560,16 @@ select:focus, .input-date:focus, input[type="date"]:focus{
         <div class="panel">
           <div class="panel-head"><h2>Account security</h2></div>
           <div class="modal-body">
-            <div class="field"><label>Current password</label><input id="curPasswordInput" type="password" placeholder="Enter current password"></div>
             <div class="field-row">
-              <div class="field"><label>New password</label><input id="newPasswordInput" type="password" placeholder="At least 4 characters"></div>
+              <div class="field"><label>Username</label><input id="newUsernameInput" type="text" placeholder="admin"></div>
+              <div class="field"><label>Current password</label><input id="curPasswordInput" type="password" placeholder="Enter current password"></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>New password (optional)</label><input id="newPasswordInput" type="password" placeholder="At least 4 characters"></div>
               <div class="field"><label>Confirm new password</label><input id="confirmPasswordInput" type="password" placeholder="Re-enter new password"></div>
             </div>
-            <div class="hint">Password is saved in the local database (hrm_local.db) and applies across all office PCs.</div>
-            <button class="btn primary" style="align-self:flex-start;" onclick="changeAccountPassword()">Update password</button>
+            <div class="hint">Username and password are saved in the local database (hrm_local.db) and apply across all office PCs.</div>
+            <button class="btn primary" style="align-self:flex-start;" onclick="changeAccountPassword()">Update credentials</button>
           </div>
         </div>
 
@@ -4973,15 +4976,16 @@ async function saveAttendanceRules(){
 }
 
 async function changeAccountPassword(){
-  const email = localStorage.getItem('hrm_local_user') || 'admin@local';
+  const email = localStorage.getItem('hrm_local_user') || 'admin';
+  const new_email = (document.getElementById('newUsernameInput')?.value || email).trim();
   const current_password = document.getElementById('curPasswordInput')?.value || '';
   const new_password = document.getElementById('newPasswordInput')?.value || '';
   const confirm_password = document.getElementById('confirmPasswordInput')?.value || '';
-  if(!current_password || !new_password){
-    showToast('Missing fields', 'Enter both current and new password.', {type:'error'});
+  if(!current_password){
+    showToast('Missing password', 'Enter your current password to save changes.', {type:'error'});
     return;
   }
-  if(new_password !== confirm_password){
+  if(new_password && new_password !== confirm_password){
     showToast('Mismatch', 'New password and confirmation do not match.', {type:'error'});
     return;
   }
@@ -4989,12 +4993,15 @@ async function changeAccountPassword(){
     const res = await fetch('/api/auth/change-password', {
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ email, current_password, new_password })
+      body: JSON.stringify({ email, new_email, current_password, new_password })
     });
     const out = await res.json();
     if(out.ok){
+      localStorage.setItem('hrm_local_user', out.email || new_email);
+      const lbl = document.getElementById('currentUserLabel');
+      if(lbl) lbl.textContent = out.email || new_email;
       ['curPasswordInput','newPasswordInput','confirmPasswordInput'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
-      showToast('Password updated', 'Your new password is saved in the database.');
+      showToast('Credentials updated', `Signed in as ${out.email || new_email}.`);
     }else{
       showToast('Could not update', out.message || 'Check your current password.', {type:'error'});
     }

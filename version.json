@@ -1,4 +1,4 @@
 {
-  "version": "1.0.2",
-  "notes": "Added database-backed user authentication and Change Password in Settings"
+  "version": "1.0.3",
+  "notes": "Default credentials set to admin / admin with username & password change in Settings"
 }

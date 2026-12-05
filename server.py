@@ -175,10 +175,14 @@ def init_db():
         conn.commit()
     except Exception:
         pass
-    default_hash = hashlib.sha256("admin123".encode("utf-8")).hexdigest()
+    default_hash = hashlib.sha256("admin".encode("utf-8")).hexdigest()
     conn.execute(
         "INSERT OR IGNORE INTO users (id, email, password_hash, role) VALUES (?, ?, ?, ?)",
-        ("default-admin", "admin@local", default_hash, "admin"),
+        ("default-admin", "admin", default_hash, "admin"),
+    )
+    conn.execute(
+        "UPDATE users SET email = 'admin', password_hash = ? WHERE id = 'default-admin' AND email = 'admin@local'",
+        (default_hash,),
     )
     conn.commit()
     conn.close()
@@ -599,24 +603,28 @@ class HRMHandler(SimpleHTTPRequestHandler):
             return
 
         if parsed.path == "/api/auth/change-password":
-            email = (payload.get("email") or "admin@local").strip().lower()
+            email = (payload.get("email") or "admin").strip().lower()
+            new_email = (payload.get("new_email") or email).strip()
             current_pw = payload.get("current_password") or ""
             new_pw = payload.get("new_password") or ""
-            if len(new_pw) < 4:
+            if not new_email:
+                self._send_json({"ok": False, "message": "Username cannot be empty."})
+                return
+            if new_pw and len(new_pw) < 4:
                 self._send_json({"ok": False, "message": "New password must be at least 4 characters."})
                 return
             cur_hash = hashlib.sha256(current_pw.encode("utf-8")).hexdigest()
-            new_hash = hashlib.sha256(new_pw.encode("utf-8")).hexdigest()
             conn = get_db()
-            row = conn.execute("SELECT id FROM users WHERE lower(email) = ? AND password_hash = ?", (email, cur_hash)).fetchone()
+            row = conn.execute("SELECT id, password_hash FROM users WHERE lower(email) = ? AND password_hash = ?", (email, cur_hash)).fetchone()
             if not row:
                 conn.close()
                 self._send_json({"ok": False, "message": "Current password is incorrect."})
                 return
-            conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (new_hash, row["id"]))
+            final_hash = hashlib.sha256(new_pw.encode("utf-8")).hexdigest() if new_pw else row["password_hash"]
+            conn.execute("UPDATE users SET email = ?, password_hash = ? WHERE id = ?", (new_email, final_hash, row["id"]))
             conn.commit()
             conn.close()
-            self._send_json({"ok": True, "message": "Password updated successfully."})
+            self._send_json({"ok": True, "email": new_email, "message": "Account credentials updated."})
             return
 
         self._send_json({"error": "Not found"}, code=404)
