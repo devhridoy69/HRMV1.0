@@ -1,0 +1,3241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HR MANAGEMENT TOOL — ZKTeco Attendance & Payroll</title>
+<style>
+:root{
+  --bg:#0f2027;
+  --bg-deep:#0a181d;
+  --panel:#15303a;
+  --panel-2:#1b3a45;
+  --line:#2a4a56;
+  --text:#eaf3f3;
+  --text-dim:#9fb8bc;
+  --amber:#e8a33d;
+  --amber-dim:#5c4420;
+  --green:#5fb98c;
+  --green-dim:#1f3d2f;
+  --red:#e2695f;
+  --red-dim:#3f201d;
+  --purple:#9b87e8;
+  --purple-dim:#352a5c;
+  --radius:12px;
+  --shadow-sm:0 2px 8px rgba(0,0,0,.18);
+  --shadow-md:0 8px 24px rgba(0,0,0,.28);
+  --shadow-lg:0 24px 60px rgba(0,0,0,.45);
+  color-scheme: dark;
+}
+[data-theme="light"]{
+  --bg:#f3f1ea;
+  --bg-deep:#ece8dd;
+  --panel:#ffffff;
+  --panel-2:#f6f3ea;
+  --line:#e4ddc9;
+  --text:#2b2a24;
+  --text-dim:#847e6c;
+  --amber:#c9872a;
+  --amber-dim:#fbead0;
+  --green:#2f8a5f;
+  --green-dim:#e1f3e9;
+  --red:#c6473d;
+  --red-dim:#fbe4e1;
+  --purple:#6d59c4;
+  --purple-dim:#ece8fb;
+  --shadow-sm:0 2px 8px rgba(80,70,40,.06);
+  --shadow-md:0 10px 28px rgba(80,70,40,.10);
+  --shadow-lg:0 26px 60px rgba(80,70,40,.16);
+  color-scheme: light;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  background:var(--bg-deep);
+  color:var(--text);
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  -webkit-font-smoothing:antialiased;
+}
+@media (prefers-reduced-motion: no-preference){
+  .nav-item,.btn,.sync-btn,.stat-card,.panel,tbody tr,.modal,.modal-overlay,.dot,.sidebar,.badge,input,select{
+    transition:background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s cubic-bezier(.2,.8,.3,1), box-shadow .18s ease, opacity .18s ease;
+  }
+}
+@keyframes fadeSlideUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+@keyframes popIn{from{opacity:0;transform:scale(.96) translateY(6px);}to{opacity:1;transform:scale(1) translateY(0);}}
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes pulseDot{0%,100%{box-shadow:0 0 0 0 rgba(95,185,140,.5);}50%{box-shadow:0 0 0 5px rgba(95,185,140,0);}}
+.view.active{animation:fadeSlideUp .32s cubic-bezier(.2,.8,.3,1);}
+.content{scroll-behavior:smooth;}
+.app{display:flex;min-height:100vh;}
+
+/* Sidebar */
+.sidebar{
+  width:230px;flex-shrink:0;
+  background:var(--bg);
+  border-right:1px solid var(--line);
+  padding:24px 16px;
+  display:flex;flex-direction:column;
+  gap:4px;
+  box-shadow:var(--shadow-sm);
+}
+.menu-toggle{display:none;}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 24px;}
+.brand-mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--amber),#c97f1f);display:flex;align-items:center;justify-content:center;font-weight:700;color:#1a1200;font-size:15px;}
+.brand-name{font-weight:650;font-size:15px;letter-spacing:-0.01em;}
+.brand-sub{font-size:11px;color:var(--text-dim);}
+
+.nav-item{
+  display:flex;align-items:center;gap:11px;
+  padding:10px 12px;border-radius:8px;
+  color:var(--text-dim);text-decoration:none;font-size:14px;
+  cursor:pointer;border:none;background:none;width:100%;text-align:left;font-family:inherit;
+  position:relative;
+}
+.nav-item svg{width:17px;height:17px;flex-shrink:0;transition:transform .2s cubic-bezier(.3,1.4,.5,1);}
+.nav-item:hover{background:var(--panel);color:var(--text);}
+.nav-item:hover svg{transform:translateX(1px);}
+.nav-item:active{transform:scale(.97);}
+.nav-item.active{background:var(--panel-2);color:var(--text);font-weight:600;}
+.nav-item.active svg{color:var(--amber);}
+.nav-item.active::before{
+  content:'';position:absolute;left:-16px;top:50%;transform:translateY(-50%);
+  width:3px;height:16px;border-radius:0 3px 3px 0;background:var(--amber);
+  animation:fadeSlideUp .22s ease;
+}
+
+/* Nav category groups */
+.nav-group{margin-top:6px;}
+.nav-group-header{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:9px 12px;border-radius:8px;cursor:pointer;user-select:none;
+  color:var(--text-dim);font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+}
+.nav-group-header:hover{background:var(--panel);color:var(--text);}
+.nav-group-header svg.chevron{width:13px;height:13px;transition:transform .2s ease;flex-shrink:0;}
+.nav-group.collapsed .chevron{transform:rotate(-90deg);}
+.nav-group-items{display:flex;flex-direction:column;gap:2px;overflow:hidden;max-height:600px;transition:max-height .25s ease;}
+.nav-group.collapsed .nav-group-items{max-height:0;}
+.nav-subitem{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 12px 8px 30px;border-radius:8px;
+  color:var(--text-dim);text-decoration:none;font-size:13.5px;
+  cursor:pointer;border:none;background:none;width:100%;text-align:left;font-family:inherit;
+  position:relative;
+}
+.nav-subitem:hover{background:var(--panel);color:var(--text);}
+.nav-subitem:active{transform:scale(.97);}
+.nav-subitem.active{background:var(--panel-2);color:var(--text);font-weight:600;}
+.nav-subitem.active::before{
+  content:'';position:absolute;left:-16px;top:50%;transform:translateY(-50%);
+  width:3px;height:14px;border-radius:0 3px 3px 0;background:var(--amber);
+}
+.nav-subitem .dot-marker{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.5;flex-shrink:0;}
+
+.sidebar-foot{margin-top:auto;padding-top:16px;border-top:1px solid var(--line);}
+.device-status{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:12.5px;color:var(--text-dim);}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;animation:pulseDot 2.2s ease-in-out infinite;}
+.dot.offline{background:var(--red);animation:none;}
+
+/* Main */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.topbar{
+  height:62px;flex-shrink:0;
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;
+}
+.topbar h1{font-size:18px;font-weight:650;margin:0;letter-spacing:-0.01em;}
+.topbar-right{display:flex;align-items:center;gap:14px;}
+.sync-btn{
+  display:flex;align-items:center;gap:7px;
+  background:var(--panel-2);border:1px solid var(--line);color:var(--text);
+  padding:8px 14px;border-radius:8px;font-size:13px;font-weight:550;cursor:pointer;font-family:inherit;
+}
+.sync-btn:hover{border-color:var(--amber);transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.25);}
+.sync-btn:active{transform:translateY(0) scale(.97);}
+.sync-btn svg{width:14px;height:14px;}
+.sync-btn.syncing svg{animation:spin .8s linear infinite;}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--panel-2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:650;cursor:default;}
+.avatar:hover{background:var(--panel);}
+
+.content{padding:26px 28px 40px;overflow-y:auto;}
+.view{display:none;}
+.view.active{display:block;}
+
+/* Cards / stat row */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.stat-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px;
+  animation:fadeSlideUp .36s cubic-bezier(.2,.8,.3,1) backwards;
+}
+.stat-row .stat-card:nth-child(1){animation-delay:.02s;}
+.stat-row .stat-card:nth-child(2){animation-delay:.07s;}
+.stat-row .stat-card:nth-child(3){animation-delay:.12s;}
+.stat-row .stat-card:nth-child(4){animation-delay:.17s;}
+.stat-card{box-shadow:var(--shadow-sm);}
+.stat-card:hover{border-color:var(--amber);transform:translateY(-3px);box-shadow:var(--shadow-md);}
+.stat-label{font-size:12.5px;color:var(--text-dim);margin-bottom:8px;}
+.stat-value{font-size:26px;font-weight:650;letter-spacing:-0.02em;}
+.stat-value.green{color:var(--green);}
+.stat-value.red{color:var(--red);}
+.stat-value.amber{color:var(--amber);}
+.stat-foot{font-size:12px;color:var(--text-dim);margin-top:4px;}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:20px;animation:fadeSlideUp .4s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:.08s;box-shadow:var(--shadow-sm);}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line);}
+.panel-head h2{font-size:14.5px;font-weight:650;margin:0;}
+.panel-head-actions{display:flex;gap:8px;}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+thead th{
+  text-align:left;padding:10px 18px;color:var(--text-dim);font-weight:550;font-size:12px;
+  border-bottom:1px solid var(--line);
+}
+tbody td{padding:12px 18px;border-bottom:1px solid var(--line);}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr{transition:background-color .15s ease;}
+tbody tr:hover{background:var(--panel-2);}
+tbody tr:active{background:var(--panel-2);}
+
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;animation:popIn .25s cubic-bezier(.3,1.4,.5,1) backwards;}
+.badge.present{background:var(--green-dim);color:var(--green);}
+.badge.absent{background:var(--red-dim);color:var(--red);}
+.badge.late{background:var(--amber-dim);color:var(--amber);}
+.badge.leave{background:#2a3a5c;color:#8fa8e8;}
+
+.btn{
+  padding:8px 14px;border-radius:8px;font-size:13px;font-weight:550;cursor:pointer;font-family:inherit;border:1px solid var(--line);
+  background:var(--panel-2);color:var(--text);
+}
+.btn:hover{border-color:var(--amber);transform:translateY(-1px);}
+.btn:active{transform:translateY(0) scale(.96);}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:#1a1200;}
+.btn.primary:hover{background:#f0ae4e;box-shadow:0 6px 16px rgba(232,163,61,.3);}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--text-dim);padding:6px 8px;}
+.btn.ghost:hover{color:var(--text);background:var(--panel-2);transform:translateY(-1px);}
+.btn.danger-ghost{background:transparent;border-color:transparent;color:var(--red);padding:6px 8px;}
+.btn.danger-ghost:hover{background:var(--red-dim);transform:translateY(-1px);}
+
+.search-box{
+  display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:8px 12px;font-size:13px;color:var(--text-dim);min-width:220px;
+}
+.search-box input{background:none;border:none;color:var(--text);font-size:13px;outline:none;width:100%;font-family:inherit;}
+.search-box svg{width:14px;height:14px;flex-shrink:0;}
+
+.emp-cell{display:flex;align-items:center;gap:10px;}
+.emp-avatar{width:30px;height:30px;border-radius:50%;background:var(--panel-2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:650;flex-shrink:0;transition:transform .2s cubic-bezier(.3,1.4,.5,1);}
+tbody tr:hover .emp-avatar{transform:scale(1.08);}
+.emp-name{font-weight:550;}
+.emp-name.clickable{cursor:pointer;}
+.emp-name.clickable:hover{color:var(--amber);text-decoration:underline;}
+.emp-sub{font-size:12px;color:var(--text-dim);}
+
+.filters-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+select{
+  background:var(--bg);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;font-family:inherit;
+}
+
+/* Modal */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(5,12,14,0.7);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;
+  opacity:0;backdrop-filter:blur(0px);
+}
+.modal-overlay.open{display:flex;opacity:1;backdrop-filter:blur(3px);animation:fadeSlideUp .22s ease;}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;animation:popIn .28s cubic-bezier(.2,.9,.3,1.1);box-shadow:var(--shadow-lg);}
+.modal-head{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;}
+.modal-head h3{margin:0;font-size:16px;font-weight:650;}
+.modal-close{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:18px;padding:4px;border-radius:6px;}
+.modal-close:hover{color:var(--text);background:var(--panel-2);transform:rotate(90deg);}
+.modal-body{padding:22px;display:flex;flex-direction:column;gap:14px;}
+.field label{display:block;font-size:12.5px;color:var(--text-dim);margin-bottom:6px;}
+.field input,.field select{
+  width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);padding:10px 12px;border-radius:8px;font-size:13.5px;font-family:inherit;
+}
+.field input:focus,.field select:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(232,163,61,.15);}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.modal-foot{padding:16px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;}
+.hint{font-size:11.5px;color:var(--text-dim);margin-top:5px;}
+
+.payslip-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;}
+.payslip-row:last-child{border-bottom:none;font-weight:650;padding-top:12px;}
+.payslip-row.deduct{color:var(--red);}
+
+@media (max-width:860px){
+  .app{flex-direction:column;}
+  .menu-toggle{
+    display:flex;align-items:center;justify-content:center;
+    width:36px;height:36px;border-radius:8px;background:var(--panel-2);border:1px solid var(--line);color:var(--text);
+    cursor:pointer;flex-shrink:0;
+  }
+  .menu-toggle svg{width:18px;height:18px;}
+  .sidebar{
+    position:fixed;left:0;top:0;bottom:0;width:240px;z-index:40;
+    transform:translateX(-100%);transition:transform .28s cubic-bezier(.2,.9,.3,1);
+    padding-top:calc(24px + env(safe-area-inset-top,0px));
+  }
+  .sidebar.open{transform:translateX(0);}
+  .sidebar-backdrop{
+    display:none;position:fixed;inset:0;background:rgba(5,12,14,0.6);z-index:35;
+  }
+  .sidebar-backdrop.open{display:block;}
+  .topbar{padding:0 14px;gap:10px;}
+  .topbar h1{font-size:16px;}
+  .topbar-right{gap:8px;}
+  .sync-btn span.sync-label{display:none;}
+  .sync-btn{padding:8px 10px;}
+  .content{padding:16px 14px 32px;}
+  .stat-row{grid-template-columns:1fr 1fr;gap:10px;}
+  .stat-card{padding:14px;}
+  .stat-value{font-size:21px;}
+  .field-row{grid-template-columns:1fr;}
+  .panel-head{flex-direction:column;align-items:stretch;gap:10px;}
+  .panel-head-actions{flex-wrap:wrap;}
+  .filters-row{width:100%;}
+  .filters-row select{flex:1;min-width:0;}
+  .search-box{min-width:0;flex:1;}
+
+  table, thead, tbody, th, td, tr{display:block;}
+  thead{display:none;}
+  tbody tr{border-bottom:1px solid var(--line);padding:12px 14px;}
+  tbody tr:hover{background:none;}
+  tbody td{border:none;padding:5px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;}
+  tbody td:first-child{padding-bottom:8px;justify-content:flex-start;}
+  tbody td:last-child{justify-content:flex-end;padding-top:8px;}
+  .emp-cell{width:100%;}
+
+  #view-dashboard table tr td:nth-child(2)::before{content:'Check in';}
+  #view-dashboard table tr td:nth-child(3)::before{content:'Check out';}
+  #view-dashboard table tr td:nth-child(4)::before{content:'Status';}
+
+  #view-employees table tr td:nth-child(2)::before{content:'Fingerprint ID';}
+  #view-employees table tr td:nth-child(3)::before{content:'Department';}
+  #view-employees table tr td:nth-child(4)::before{content:'Joined';}
+  #view-employees table tr td:nth-child(5)::before{content:'Salary';}
+
+  #view-attendance table tr td:nth-child(2)::before{content:'Date';}
+  #view-attendance table tr td:nth-child(3)::before{content:'Check in';}
+  #view-attendance table tr td:nth-child(4)::before{content:'Check out';}
+  #view-attendance table tr td:nth-child(5)::before{content:'Worked';}
+  #view-attendance table tr td:nth-child(6)::before{content:'Status';}
+
+  #view-payroll table tr td:nth-child(2)::before{content:'Base salary';}
+  #view-payroll table tr td:nth-child(3)::before{content:'Present days';}
+  #view-payroll table tr td:nth-child(4)::before{content:'Absent days';}
+  #view-payroll table tr td:nth-child(5)::before{content:'Deduction';}
+  #view-payroll table tr td:nth-child(6)::before{content:'Net pay';}
+
+  #view-leave table tr td:nth-child(2)::before{content:'Type';}
+  #view-leave table tr td:nth-child(3)::before{content:'From';}
+  #view-leave table tr td:nth-child(4)::before{content:'To';}
+  #view-leave table tr td:nth-child(5)::before{content:'Days';}
+  #view-leave table tr td:nth-child(6)::before{content:'Status';}
+
+  #view-reports table tr td:nth-child(2)::before{content:'Period';}
+
+  tbody td:not(:first-child)::before{color:var(--text-dim);font-size:11.5px;flex-shrink:0;}
+}
+@media (max-width:420px){
+  .stat-row{grid-template-columns:1fr;}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+.login-screen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(ellipse at top,var(--bg) 0%,var(--bg-deep) 70%);
+}
+.login-card{
+  width:100%;max-width:360px;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:32px 28px;animation:popIn .3s cubic-bezier(.2,.9,.3,1.1);box-shadow:0 24px 60px rgba(0,0,0,.4);
+}
+.login-brand{display:flex;align-items:center;gap:10px;margin-bottom:26px;justify-content:center;}
+.login-title{font-size:16px;font-weight:650;text-align:center;margin-bottom:4px;}
+.login-sub{font-size:12.5px;color:var(--text-dim);text-align:center;margin-bottom:22px;}
+.login-error{
+  background:var(--red-dim);color:var(--red);font-size:12.5px;padding:9px 12px;border-radius:8px;margin-bottom:14px;
+  display:none;
+}
+.login-error.show{display:block;animation:popIn .2s ease;}
+</style>
+</head>
+<body>
+
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-mark">কো</div>
+      <div>
+        <div class="brand-name">HR MANAGEMENT TOOL</div>
+      </div>
+    </div>
+    <div class="login-title">Sign in</div>
+    <div class="login-sub">Authorized staff only</div>
+    <div class="login-error" id="loginError"></div>
+    <div class="field" style="margin-bottom:12px;">
+      <label>Email</label>
+      <input id="loginEmail" type="email" placeholder="you@company.com" autocomplete="username">
+    </div>
+    <div class="field" style="margin-bottom:18px;">
+      <label>Password</label>
+      <input id="loginPassword" type="password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter') doLogin();">
+    </div>
+    <button class="btn primary" style="width:100%;" onclick="doLogin()" id="loginBtn">Sign in</button>
+  </div>
+</div>
+
+<div class="app" id="appRoot" style="display:none;">
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">কো</div>
+      <div>
+        <div class="brand-name">HR MANAGEMENT TOOL</div>
+        <div class="brand-sub">ZKTeco synced</div>
+      </div>
+    </div>
+    <button class="nav-item active" data-view="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      Dashboard
+    </button>
+    <button class="nav-item" data-view="employees">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15 14.5c2.6.3 4.5 2.6 4.5 5.5"/></svg>
+      Employees
+    </button>
+
+    <!-- TRACKING -->
+    <div class="nav-group" id="navGroupTracking">
+      <div class="nav-group-header" onclick="toggleNavGroup('navGroupTracking')">
+        <span>Tracking</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="nav-group-items">
+        <button class="nav-subitem" data-view="punches"><span class="dot-marker"></span>Punches</button>
+        <button class="nav-subitem" data-view="attendance"><span class="dot-marker"></span>Attendance Logs</button>
+        <button class="nav-subitem" data-view="corrections"><span class="dot-marker"></span>Corrections</button>
+        <button class="nav-subitem" data-view="register"><span class="dot-marker"></span>Attendance Register</button>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="nav-group collapsed" id="navGroupReports">
+      <div class="nav-group-header" onclick="toggleNavGroup('navGroupReports')">
+        <span>Reports</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="nav-group-items">
+        <button class="nav-subitem" data-view="report-pal"><span class="dot-marker"></span>Present / Absent / Late</button>
+        <button class="nav-subitem" data-view="report-overtime"><span class="dot-marker"></span>Overtime</button>
+        <button class="nav-subitem" data-view="report-department"><span class="dot-marker"></span>By Department</button>
+        <button class="nav-subitem" data-view="report-department-detail"><span class="dot-marker"></span>Department Detail</button>
+        <button class="nav-subitem" data-view="report-shift"><span class="dot-marker"></span>By Shift</button>
+        <button class="nav-subitem" data-view="report-shift-roster"><span class="dot-marker"></span>Shift Roster</button>
+        <button class="nav-subitem" data-view="report-punch-inout"><span class="dot-marker"></span>Punch In / Out</button>
+        <button class="nav-subitem" data-view="report-missing-out"><span class="dot-marker"></span>Missing Out-Punch</button>
+        <button class="nav-subitem" data-view="report-holiday"><span class="dot-marker"></span>Holiday Attendance</button>
+        <button class="nav-subitem" data-view="report-weekend"><span class="dot-marker"></span>Weekend Attendance</button>
+        <button class="nav-subitem" data-view="report-employee-sheet"><span class="dot-marker"></span>Employee Sheet</button>
+      </div>
+    </div>
+
+    <!-- ASSIGNMENTS -->
+    <div class="nav-group collapsed" id="navGroupAssignments">
+      <div class="nav-group-header" onclick="toggleNavGroup('navGroupAssignments')">
+        <span>Assignments</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="nav-group-items">
+        <button class="nav-subitem" data-view="assign-shift"><span class="dot-marker"></span>Shift Assignment</button>
+        <button class="nav-subitem" data-view="assign-bulk"><span class="dot-marker"></span>Bulk Assignment</button>
+      </div>
+    </div>
+
+    <!-- DEVICES -->
+    <div class="nav-group collapsed" id="navGroupDevices">
+      <div class="nav-group-header" onclick="toggleNavGroup('navGroupDevices')">
+        <span>Devices</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="nav-group-items">
+        <button class="nav-subitem" data-view="device-sync"><span class="dot-marker"></span>Device Sync</button>
+      </div>
+    </div>
+
+    <button class="nav-item" data-view="holidays">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 3v3M16 3v3"/><circle cx="8.5" cy="14" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="14" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="14" r="1.2" fill="currentColor" stroke="none"/></svg>
+      Holidays
+    </button>
+    <button class="nav-item" data-view="payroll">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M7 9v0M17 15v0"/></svg>
+      Payroll
+    </button>
+    <button class="nav-item" data-view="leave">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.2-9.3-9.2C.9 8.3 2.6 4.8 6 4.4c2-.2 3.6.8 6 3 2.4-2.2 4-3.2 6-3 3.4.4 5.1 3.9 3.3 7.4C19 15.8 12 21 12 21z"/></svg>
+      Leave
+    </button>
+    <button class="nav-item" data-view="reports">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5a2 2 0 012-2h7l5 5v11a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M13 3v5h5M9 13h6M9 16.5h6"/></svg>
+      Reports (overview)
+    </button>
+    <button class="nav-item" data-view="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V19a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 112.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H4a2 2 0 110-4h.1a1.7 1.7 0 001.6-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H10a1.7 1.7 0 001-1.5V4a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V10a1.7 1.7 0 001.5 1h.2a2 2 0 110 4h-.1a1.7 1.7 0 00-1.6 1z"/></svg>
+      Settings
+    </button>
+
+    <div class="sidebar-foot">
+      <div class="device-status"><span class="dot offline"></span> Device: Not configured — see Settings</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="menu-toggle" onclick="toggleSidebar()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <h1 id="pageTitle">Dashboard</h1>
+      </div>
+      <div class="topbar-right">
+        <button class="sync-btn" onclick="fakeSync()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 11-2.6-6.4M21 4v5h-5"/></svg>
+          <span class="sync-label">Sync device</span>
+        </button>
+        <button class="btn ghost theme-toggle" onclick="toggleTheme()" title="Toggle light/dark mode" style="padding:8px;">
+          <svg id="themeIconDark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/></svg>
+          <svg id="themeIconLight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="display:none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+        <button class="btn ghost" id="logoutBtn" onclick="doLogout()" title="Sign out" style="display:flex;align-items:center;gap:6px;">
+          <span id="currentUserLabel" style="font-size:12.5px;color:var(--text-dim);"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="view active" id="view-dashboard">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+          <div><div style="font-size:18px;font-weight:650;">Today's overview</div><div class="emp-sub" id="dbDate"></div></div>
+          <button class="btn" onclick="loadDashboard()">Refresh</button>
+        </div>
+        <div class="stat-row">
+          <div class="stat-card"><div class="stat-label">Present today</div><div class="stat-value green" id="dbPresent">—</div><div class="stat-foot" id="dbPresentSub"></div></div>
+          <div class="stat-card"><div class="stat-label">Absent today</div><div class="stat-value red" id="dbAbsent">—</div><div class="stat-foot" id="dbAbsentSub"></div></div>
+          <div class="stat-card"><div class="stat-label">Late check-in</div><div class="stat-value amber" id="dbLate">—</div><div class="stat-foot">after shift start + grace</div></div>
+          <div class="stat-card"><div class="stat-label">Payroll this month</div><div class="stat-value" id="dbPayroll">—</div><div class="stat-foot" id="dbPayrollSub"></div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Today's check-ins</h2><span class="hint">Updates when you open or refresh this page</span></div>
+          <table>
+            <thead><tr><th>Employee</th><th>Check in</th><th>Check out</th><th>Status</th></tr></thead>
+            <tbody id="dbLiveBody"><tr><td colspan="4" style="color:var(--text-dim);">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- EMPLOYEES -->
+<!-- EMPLOYEES -->
+      <div class="view" id="view-employees">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 id="employeeCountLabel">All employees</h2>
+            <div class="panel-head-actions">
+              <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input placeholder="Search name or ID"></div>
+              <button class="btn" id="toggleInactiveBtn" onclick="toggleShowInactive()">Show inactive</button>
+              <button class="btn primary" onclick="openModal('addEmpModal')">+ Add employee</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Employee</th><th>Fingerprint ID</th><th>Department</th><th>Joined</th><th>Monthly salary</th><th></th></tr></thead>
+            <tbody id="employeesTableBody">
+              <tr><td colspan="6" style="color:var(--text-dim);">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ATTENDANCE LOGS (Tracking) -->
+      <div class="view" id="view-attendance">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Attendance logs</h2>
+            <div class="filters-row">
+              <input id="attLogsFrom" type="date" style="background:var(--bg);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;font-family:inherit;">
+              <input id="attLogsTo" type="date" style="background:var(--bg);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;font-family:inherit;">
+              <select data-dept-filter id="attLogsDeptFilter"></select>
+              <button class="btn" onclick="loadAttendanceLogs()">Filter</button>
+              <button class="btn" onclick="exportAttendance()">Export Excel</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Employee</th><th>Department</th><th>Date</th><th>Check in</th><th>Check out</th><th>Worked hrs</th><th>Status</th></tr></thead>
+            <tbody id="attendanceTableBody">
+              <tr><td colspan="7" style="color:var(--text-dim);">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PUNCHES (Tracking) -->
+      <div class="view" id="view-punches">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Raw punches</h2>
+            <div class="filters-row">
+              <input id="punchesDate" type="date" style="background:var(--bg);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;font-family:inherit;">
+              <button class="btn" onclick="loadPunches()">Filter</button>
+            </div>
+          </div>
+          <div class="hint" style="padding:16px 18px 0;">This shows every individual punch recorded by the device — including a person who punched more than twice in a day. Attendance Logs (above) already summarizes this into one check-in / check-out per day; use this page only when you need to see every raw tap.</div>
+          <table>
+            <thead><tr><th>Employee</th><th>Date</th><th>Time</th><th>Type</th></tr></thead>
+            <tbody id="punchesTableBody">
+              <tr><td colspan="4" style="color:var(--text-dim);">Pick a date and click Filter. Raw per-punch history will appear here once the device sync script has run.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CORRECTIONS (Tracking) -->
+      <div class="view" id="view-corrections">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Attendance corrections</h2>
+            <button class="btn primary" onclick="openCorrectionModal()">+ Correct a record</button>
+          </div>
+          <div class="hint" style="padding:16px 18px 0;">Use this when the device missed a punch, or an employee forgot to check in/out. Corrections are marked separately from device punches so you always know which records were edited by hand.</div>
+          <table>
+            <thead><tr><th>Employee</th><th>Date</th><th>Check in</th><th>Check out</th><th>Status</th><th>Source</th></tr></thead>
+            <tbody id="correctionsTableBody">
+              <tr><td colspan="6" style="color:var(--text-dim);">No manual corrections yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ATTENDANCE REGISTER (Tracking) -->
+      <div class="view" id="view-register">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Attendance register</h2>
+            <div class="filters-row">
+              <select id="registerMonth">
+                <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+                <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+                <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+                <option value="10">October</option><option value="11" selected>November</option><option value="12">December</option>
+              </select>
+              <select id="registerYear"><option value="2026" selected>2026</option><option value="2025">2025</option></select>
+              <button class="btn" onclick="loadRegister()">View</button>
+              <button class="btn" onclick="exportAttendance()">Export Excel</button>
+            </div>
+          </div>
+          <div class="hint" style="padding:16px 18px 0;">A grid view — every employee as a row, every day of the month as a column (P = Present, A = Absent, L = Late, H = Holiday, W = Weekly off). Scroll sideways to see the whole month on smaller screens.</div>
+          <div style="overflow-x:auto;">
+            <table id="registerTable" style="min-width:900px;">
+              <thead><tr><th>Employee</th></tr></thead>
+              <tbody id="registerTableBody">
+                <tr><td style="color:var(--text-dim);">Pick a month and click View.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAYROLL -->
+      <div class="view" id="view-payroll">
+        <div class="stat-row" style="grid-template-columns:repeat(3,1fr);">
+          <div class="stat-card"><div class="stat-label">Payroll month</div><div class="stat-value" id="plMonthLabel">—</div></div>
+          <div class="stat-card"><div class="stat-label">Total net payable</div><div class="stat-value amber" id="plTotalNet">—</div></div>
+          <div class="stat-card"><div class="stat-label">Total deductions</div><div class="stat-value red" id="plTotalDed">—</div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Salary sheet</h2>
+            <div class="panel-head-actions" style="flex-wrap:wrap;">
+              <select id="plMonth">
+                <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+                <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+                <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+                <option value="10" selected>October</option><option value="11">November</option><option value="12">December</option>
+              </select>
+              <select id="plYear"><option value="2026" selected>2026</option><option value="2025">2025</option></select>
+              <button class="btn" onclick="loadPayrollTable()">View</button>
+              <button class="btn" onclick="exportPayroll()">Export Excel</button>
+              <button class="btn primary" onclick="generatePayroll()">Generate payslips</button>
+            </div>
+          </div>
+          <div class="hint" style="padding:16px 18px 0;">Absent days = working days − present − leave (working days is set in Settings). Advances and unpaid meal/medical bills are deducted when you click "Mark paid". If anything changes after generating, click Generate again before marking paid.</div>
+          <div style="overflow-x:auto;">
+            <table style="margin-top:6px;">
+              <thead><tr><th>Employee</th><th>Base</th><th>Present</th><th>Absent</th><th>Absence ded.</th><th>Advance</th><th>Meal</th><th>Medical</th><th>Net pay</th><th>Status</th><th></th></tr></thead>
+              <tbody id="payrollTableBody"><tr><td colspan="11" style="color:var(--text-dim);">Pick a month and click View.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEAVE -->
+<div class="view" id="view-leave">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Leave requests</h2>
+            <button class="btn primary" onclick="openLeaveModal()">+ Add leave</button>
+          </div>
+          <div class="hint" style="padding:16px 18px 0;">Approving a leave marks those dates as Leave in attendance (only dates with no punch), so payroll counts them as paid leave rather than absence.</div>
+          <table>
+            <thead><tr><th>Employee</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Status</th><th></th></tr></thead>
+            <tbody id="leaveTableBody"><tr><td colspan="7" style="color:var(--text-dim);">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+<div class="view" id="view-reports">
+        <div class="panel">
+          <div class="panel-head"><h2>Reports</h2></div>
+          <table>
+            <thead><tr><th>Report</th><th>Period</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>Daily attendance report</td><td>Pick a date below</td><td><button class="btn" onclick="exportDailyAttendance()">Export Excel</button></td></tr>
+              <tr><td>Monthly attendance summary</td><td>All records</td><td><button class="btn" onclick="exportAttendance()">Export Excel</button></td></tr>
+              <tr><td>Payroll report</td><td>All records</td><td><button class="btn" onclick="exportPayroll()">Export Excel</button></td></tr>
+              <tr><td>Employee list</td><td>Current</td><td><button class="btn" onclick="exportEmployees()">Export Excel</button></td></tr>
+              <tr><td>Leave summary</td><td>All records</td><td><button class="btn" onclick="exportLeave()">Export Excel</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Daily attendance report</h2>
+            <div class="filters-row">
+              <input id="dailyReportDate" type="date" style="background:var(--bg);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;font-family:inherit;">
+              <select data-dept-filter></select>
+              <button class="btn" onclick="loadDailyReport()">View</button>
+              <button class="btn" onclick="exportDailyAttendance()">Export Excel</button>
+            </div>
+          </div>
+          <div class="stat-row" style="grid-template-columns:repeat(4,1fr);padding:0 18px;margin-top:18px;">
+            <div class="stat-card"><div class="stat-label">Present</div><div class="stat-value green" id="dailyPresentStat">—</div></div>
+            <div class="stat-card"><div class="stat-label">Absent</div><div class="stat-value red" id="dailyAbsentStat">—</div></div>
+            <div class="stat-card"><div class="stat-label">Late</div><div class="stat-value amber" id="dailyLateStat">—</div></div>
+            <div class="stat-card"><div class="stat-label">On leave</div><div class="stat-value" id="dailyLeaveStat">—</div></div>
+          </div>
+          <table style="margin-top:4px;">
+            <thead><tr><th>Employee</th><th>Department</th><th>Check in</th><th>Check out</th><th>Worked hrs</th><th>Status</th></tr></thead>
+            <tbody id="dailyReportBody">
+              <tr><td colspan="6" style="color:var(--text-dim);">Pick a date above and click "View".</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- HOLIDAYS -->
+      <div class="view" id="view-holidays">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Holidays</h2>
+            <button class="btn primary" onclick="openHolidayModal()">+ Add holiday</button>
+          </div>
+          <div class="hint" style="padding:16px 18px 0;">Holidays added here apply to all employees — attendance on these dates is marked as Holiday instead of Absent, and they're excluded from "working days" in payroll calculations.</div>
+          <table>
+            <thead><tr><th>Date</th><th>Name</th><th>Type</th><th>Description</th><th></th></tr></thead>
+            <tbody id="holidaysTableBody">
+              <tr><td colspan="5" style="color:var(--text-dim);">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REPORT: Present / Absent / Late -->
+      <div class="view" id="view-report-pal">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Present / Absent / Late report</h2>
+            <div class="filters-row">
+              <input id="palFrom" type="date" style="background:var(--bg);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;font-family:inherit;">
+              <input id="palTo" type="date" style="background:var(--bg);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;font-family:inherit;">
+              <button class="btn" onclick="loadPalReport()">View</button>
+              <button class="btn" onclick="exportPalReport()">Export Excel</button>
+            </div>
+          </div>
+          <div class="stat-row" style="grid-template-columns:repeat(3,1fr);padding:0 18px;margin-top:18px;">
+            <div class="stat-card"><div class="stat-label">Total Present</div><div class="stat-value green" id="palPresentTotal">—</div></div>
+            <div class="stat-card"><div class="stat-label">Total Absent</div><div class="stat-value red" id="palAbsentTotal">—</div></div>
+            <div class="stat-card"><div class="stat-label">Total Late</div><div class="stat-value amber" id="palLateTotal">—</div></div>
+          </div>
+          <table style="margin-top:4px;">
+            <thead><tr><th>Employee</th><th>Department</th><th>Present days</th><th>Absent days</th><th>Late days</th><th>% Attendance</th></tr></thead>
+            <tbody id="palReportBody">
+              <tr><td colspan="6" style="color:var(--text-dim);">Pick a date range and click View.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REPORT: Overtime -->
+      <div class="view" id="view-report-overtime">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Overtime report</h2>
+            <div class="filters-row">
+              <input id="otFrom" type="date" style="background:var(--bg);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;font-family:inherit;">
+              <input id="otTo" type="date" style="background:var(--bg);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;font-family:inherit;">
+              <button class="btn" onclick="loadOvertimeReport()">View</button>
+              <button class="btn" onclick="exportOvertimeReport()">Export Excel</button>
+            </div>
+          </div>
+          <div class="hint" style="padding:16px 18px 0;">Overtime = time worked after each employee's own shift end time (from their weekly roster), for days they actually checked out.</div>
+          <table>
+            <thead><tr><th>Employee</th><th>Date</th><th>Shift end</th><th>Check out</th><th>Overtime</th></tr></thead>
+            <tbody id="overtimeReportBody">
+              <tr><td colspan="5" style="color:var(--text-dim);">Pick a date range and click View.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REPORT: By Department -->
+      <div class="view" id="view-report-department">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Attendance by department</h2>
+            <div class="filters-row">
+              <input id="deptReportDate" type="date" style="background:var(--bg);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;font-family:inherit;">
+              <button class="btn" onclick="loadDepartmentReport()">View</button>
+              <button class="btn" onclick="exportDepartmentReport()">Export Excel</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Department</th><th>Total staff</th><th>Present</th><th>Absent</th><th>Late</th><th>On leave</th></tr></thead>
+            <tbody id="departmentReportBody">
+              <tr><td colspan="6" style="color:var(--text-dim);">Pick a date and click View.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REPORT: Department Detail -->
+      <div class="view" id="view-report-department-detail">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Department detail report</h2>
+            <div class="filters-row">
+              <select id="deptDetailSelect" data-dept-select></select>
+              <input id="deptDetailDate" type="date" style="background:var(--bg);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;font-family:inherit;">
+              <button class="btn" onclick="loadDepartmentDetailReport()">View</button>
+              <button class="btn" onclick="exportDepartmentDetailReport()">Export Excel</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Employee</th><th>Designation</th><th>Check in</th><th>Check out</th><th>Worked hrs</th><th>Status</th></tr></thead>
+            <tbody id="departmentDetailReportBody">
+              <tr><td colspan="6" style="color:var(--text-dim);">Pick a department and date, then click View.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REPORT: By Shift -->
+      <div class="view" id="view-report-shift">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Attendance by shift</h2>
+            <div class="filters-row">
+              <input id="shiftReportDate" type="date" style="background:var(--bg);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;font-family:inherit;">
+              <button class="btn" onclick="loadShiftReport()">View</button>
+              <button class="btn" onclick="exportShiftReport()">Export Excel</button>
+            </div>
+          </div>
+          <div class="hint" style="padding:16px 18px 0;">Groups attendance by each employee's shift type for that day of the week (Day / Evening / Night / Off), based on their roster.</div>
+          <table>
+            <thead><tr><th>Shift</th><th>Total assigned</th><th>Present</th><th>Absent</th><th>Late</th></tr></thead>
+            <tbody id="shiftReportBody">
+              <tr><td colspan="5" style="color:var(--text-dim);">Pick a date and click View.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REPORT: Shift Roster -->
+      <div class="view" id="view-report-shift-roster">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Shift roster report</h2>
+            <div class="filters-row">
+              <select data-dept-filter id="rosterReportDeptFilter"></select>
+              <button class="btn" onclick="loadShiftRosterReport()">View</button>
+              <button class="btn" onclick="exportShiftRosterReport()">Export Excel</button>
+            </div>
+          </div>
+          <div class="hint" style="padding:16px 18px 0;">A printable view of every employee's weekly roster, all in one table.</div>
+          <table>
+            <thead><tr><th>Employee</th><th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr></thead>
+            <tbody id="shiftRosterReportBody">
+              <tr><td colspan="8" style="color:var(--text-dim);">Click View to load.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REPORT: Punch In/Out -->
+      <div class="view" id="view-report-punch-inout">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Punch in / out report</h2>
+            <div class="filters-row">
+              <input id="punchInOutFrom" type="date" style="background:var(--bg);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;font-family:inherit;">
+              <input id="punchInOutTo" type="date" style="background:var(--bg);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;font-family:inherit;">
+              <button class="btn" onclick="loadPunchInOutReport()">View</button>
+              <button class="btn" onclick="exportPunchInOutReport()">Export Excel</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Employee</th><th>Date</th><th>First check-in</th><th>Last check-out</th></tr></thead>
+            <tbody id="punchInOutReportBody">
+              <tr><td colspan="4" style="color:var(--text-dim);">Pick a date range and click View.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REPORT: Missing Out-Punch -->
+      <div class="view" id="view-report-missing-out">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Missing out-punch report</h2>
+            <div class="filters-row">
+              <input id="missingOutFrom" type="date" style="background:var(--bg);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;font-family:inherit;">
+              <input id="missingOutTo" type="date" style="background:var(--bg);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;font-family:inherit;">
+              <button class="btn" onclick="loadMissingOutReport()">View</button>
+              <button class="btn" onclick="exportMissingOutReport()">Export Excel</button>
+            </div>
+          </div>
+          <div class="hint" style="padding:16px 18px 0;">Shows employees who checked in but have no checkout recorded — often means they forgot to punch out, or worked past midnight on an overnight shift that hasn't synced yet.</div>
+          <table>
+            <thead><tr><th>Employee</th><th>Date</th><th>Check in</th><th>Status</th></tr></thead>
+            <tbody id="missingOutReportBody">
+              <tr><td colspan="4" style="color:var(--text-dim);">Pick a date range and click View.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REPORT: Holiday Attendance -->
+      <div class="view" id="view-report-holiday">
+        <div class="panel">
+          <div class="panel-head"><h2>Holiday attendance report</h2></div>
+          <div class="hint" style="padding:16px 18px 0;">Shows anyone who had an attendance record (checked in) on a date that's marked as a company holiday.</div>
+          <table>
+            <thead><tr><th>Employee</th><th>Holiday</th><th>Date</th><th>Check in</th><th>Check out</th></tr></thead>
+            <tbody id="holidayReportBody">
+              <tr><td colspan="5" style="color:var(--text-dim);">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REPORT: Weekend Attendance -->
+      <div class="view" id="view-report-weekend">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Weekend attendance report</h2>
+            <div class="filters-row">
+              <input id="weekendFrom" type="date" style="background:var(--bg);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;font-family:inherit;">
+              <input id="weekendTo" type="date" style="background:var(--bg);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;font-family:inherit;">
+              <button class="btn" onclick="loadWeekendReport()">View</button>
+            </div>
+          </div>
+          <div class="hint" style="padding:16px 18px 0;">Shows anyone who had an attendance record on their own weekly off day (from their roster).</div>
+          <table>
+            <thead><tr><th>Employee</th><th>Date</th><th>Day</th><th>Check in</th><th>Check out</th></tr></thead>
+            <tbody id="weekendReportBody">
+              <tr><td colspan="5" style="color:var(--text-dim);">Pick a date range and click View.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REPORT: Employee Sheet -->
+      <div class="view" id="view-report-employee-sheet">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Employee sheet</h2>
+            <div class="filters-row">
+              <select id="empSheetSelect"><option value="">Select employee…</option></select>
+              <button class="btn" onclick="loadEmployeeSheet()">View</button>
+            </div>
+          </div>
+          <div class="hint" style="padding:16px 18px 0;">A combined summary — attendance, payroll, advances, meal and medical bills for one employee. For the full interactive view with edit options, open their Profile page instead.</div>
+          <div id="employeeSheetBody" style="padding:0 18px 18px;color:var(--text-dim);">Select an employee above.</div>
+        </div>
+      </div>
+
+            <!-- ASSIGNMENTS -->
+      <div class="view" id="view-assign-shift">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Shift assignment</h2>
+            <div class="panel-head-actions">
+              <select id="assignShiftEmp" onchange="loadAssignShift()"></select>
+              <button class="btn primary" onclick="saveAssignShift()">Save roster</button>
+            </div>
+          </div>
+          <div class="hint" style="padding:16px 18px 0;">Pick an employee, then set each day's shift. Day / Evening / Night fills the usual hours automatically, and you can still edit them. If the end time is earlier than the start (like 9 PM to 8 AM), it's treated as an overnight shift.</div>
+          <div id="assignShiftGrid" style="padding:16px 18px;"></div>
+        </div>
+      </div>
+
+      <div class="view" id="view-assign-bulk">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Bulk shift assignment</h2>
+            <div class="panel-head-actions">
+              <button class="btn" onclick="toggleBulkAll(true)">Select all</button>
+              <button class="btn" onclick="toggleBulkAll(false)">Clear</button>
+              <button class="btn primary" onclick="saveBulkAssign()">Apply to selected</button>
+            </div>
+          </div>
+          <div class="hint" style="padding:16px 18px 0;">Step 1: tick the employees. Step 2: set the weekly pattern. Step 3: apply. Every selected employee gets the same roster.</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;padding:16px 18px;">
+            <div id="bulkEmpList" style="max-height:440px;overflow-y:auto;"></div>
+            <div id="bulkGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEVICES -->
+      <div class="view" id="view-device-sync">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Device sync</h2>
+            <button class="btn" onclick="onOpenDeviceSync()">Refresh status</button>
+          </div>
+          <div class="modal-body">
+            <div class="field-row">
+              <div class="field"><label>Device address</label><input id="dsIp" readonly></div>
+              <div class="field"><label>Last sync</label><input id="dsLast" readonly></div>
+            </div>
+            <div class="field"><label>Connection status</label><input id="dsStatus" readonly></div>
+            <div class="hint">The sync runs on the office PC (START_SYNC.bat) because the device is on your local network and can't be reached from the browser. This page shows the result of every sync run.</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Sync history</h2></div>
+          <table>
+            <thead><tr><th>When</th><th>Status</th><th>Records</th><th>Message</th></tr></thead>
+            <tbody id="dsHistoryBody"><tr><td colspan="4" style="color:var(--text-dim);">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+<!-- EMPLOYEE PROFILE -->
+      <div class="view" id="view-profile">
+        <button class="btn ghost" style="margin-bottom:14px;" onclick="goBackToEmployees()">&larr; Back to employees</button>
+
+        <div class="panel" style="padding:22px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;">
+            <div style="display:flex;gap:16px;align-items:center;">
+              <div class="emp-avatar" id="profileAvatar" style="width:56px;height:56px;font-size:18px;">--</div>
+              <div>
+                <div id="profileName" style="font-size:19px;font-weight:650;">Loading…</div>
+                <div id="profileSub" class="emp-sub" style="font-size:13px;"></div>
+                <div id="profileJoined" class="hint" style="margin-top:4px;"></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn" onclick="openModal('editProfileModal')">Edit profile</button>
+              <button class="btn" onclick="openModal('setSalaryModal')">Set salary</button>
+              <button class="btn danger-ghost" onclick="removeEmployeeFromProfile()">Remove employee</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-row" style="grid-template-columns:repeat(4,1fr);">
+          <div class="stat-card"><div class="stat-label">Current salary</div><div class="stat-value amber" id="profileSalaryStat">—</div></div>
+          <div class="stat-card"><div class="stat-label">This month present</div><div class="stat-value green" id="profilePresentStat">—</div></div>
+          <div class="stat-card"><div class="stat-label">Late this month</div><div class="stat-value amber" id="profileLateStat">—</div></div>
+          <div class="stat-card"><div class="stat-label">Leave balance</div><div class="stat-value">—</div></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Staff details</h2><button class="btn ghost" onclick="openModal('editProfileModal')">Edit</button></div>
+          <div class="modal-body" style="padding:18px 22px;">
+            <div class="field-row">
+              <div class="field"><label>Department</label><input id="profileDeptField" value="" readonly></div>
+              <div class="field"><label>Designation</label><input id="profileDesigField" value="" readonly></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>Phone</label><input id="profilePhoneField" value="" readonly></div>
+              <div class="field"><label>Status</label><input id="profileStatusField" value="" readonly></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Weekly roster</h2>
+            <button class="btn ghost" onclick="openRosterEditor()">Edit roster</button>
+          </div>
+          <table>
+            <thead><tr><th>Day</th><th>Shift</th><th>Hours</th></tr></thead>
+            <tbody id="profileRosterBody">
+              <tr><td colspan="3" style="color:var(--text-dim);">Loading…</td></tr>
+            </tbody>
+          </table>
+          <div class="hint" style="padding:0 18px 16px;">Late / on-time is checked against each day's own shift start time, so a night shift starting 9:00 PM isn't marked late by the office's default 9:00 AM rule.</div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Individual attendance report</h2>
+            <div class="filters-row">
+              <button class="btn" onclick="exportProfileAttendance()">Export Excel</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Date</th><th>Check in</th><th>Check out</th><th>Worked hrs</th><th>Status</th></tr></thead>
+            <tbody id="profileAttendanceBody">
+              <tr><td colspan="5" style="color:var(--text-dim);">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Salary history</h2></div>
+          <table>
+            <thead><tr><th>Month</th><th>Base salary</th><th>Deduction</th><th>Net paid</th><th></th></tr></thead>
+            <tbody id="profileSalaryHistoryBody">
+              <tr><td colspan="5" style="color:var(--text-dim);">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Advances / loans</h2>
+            <button class="btn primary" onclick="openAdvanceModal()">+ Add advance</button>
+          </div>
+          <table>
+            <thead><tr><th>Date</th><th>Amount</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+            <tbody id="profileAdvancesBody">
+              <tr><td colspan="5" style="color:var(--text-dim);">Loading…</td></tr>
+            </tbody>
+          </table>
+          <div class="hint" style="padding:0 18px 16px;">Mark an advance "Deducted" once it has been subtracted from a payslip, so it won't be deducted twice.</div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Meal bills</h2>
+            <button class="btn primary" onclick="openMealModal()">+ Add meal bill</button>
+          </div>
+          <table>
+            <thead><tr><th>Date</th><th>Amount</th><th>Description</th><th>Status</th><th></th></tr></thead>
+            <tbody id="profileMealBody">
+              <tr><td colspan="5" style="color:var(--text-dim);">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Medical bills</h2>
+            <button class="btn primary" onclick="openMedicalModal()">+ Add medical bill</button>
+          </div>
+          <table>
+            <thead><tr><th>Date</th><th>Amount</th><th>Description</th><th>Status</th><th></th></tr></thead>
+            <tbody id="profileMedicalBody">
+              <tr><td colspan="5" style="color:var(--text-dim);">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="view" id="view-settings">
+        <div class="panel">
+          <div class="panel-head"><h2>ZKTeco device</h2></div>
+          <div class="modal-body">
+            <div id="deviceStatusBanner" style="padding:10px 14px;border-radius:8px;background:var(--panel-2);font-size:13px;display:flex;align-items:center;gap:8px;">
+              <span class="dot offline" id="deviceStatusDot"></span>
+              <span id="deviceStatusText">Checking…</span>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>Device IP address</label><input id="deviceIpInput" placeholder="e.g. 192.168.0.201"></div>
+              <div class="field"><label>Port</label><input id="devicePortInput" placeholder="4370"></div>
+            </div>
+            <div class="field"><label>Device model</label><input id="deviceModelInput" placeholder="e.g. ZKTeco K40 / uFace / MB460"></div>
+            <div class="hint">This saves the device's address for the sync script to use — it does not connect from the browser (a browser on Vercel can't reach a device on your office's local network). Run the sync script on an office PC that's on the same network as the device; it will report real connection status here after each sync.</div>
+            <div style="display:flex;gap:10px;">
+              <button class="btn primary" onclick="saveDeviceSettings()">Save</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Attendance rules</h2></div>
+          <div class="modal-body">
+            <div class="field-row">
+              <div class="field"><label>Office start time</label><input id="officeStartInput" placeholder="09:00"></div>
+              <div class="field"><label>Late grace period (min)</label><input id="lateGraceInput" placeholder="15"></div>
+            </div>
+            <div class="field"><label>Working days per month (for salary calc)</label><input id="workingDaysInput" placeholder="26"></div>
+            <button class="btn primary" style="align-self:flex-start;" onclick="saveAttendanceRules()">Save rules</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Departments</h2>
+            <button class="btn primary" onclick="openAddDeptModal()">+ Add department</button>
+          </div>
+          <table>
+            <thead><tr><th>Department</th><th>Employees</th><th></th></tr></thead>
+            <tbody id="departmentsTableBody">
+              <tr><td colspan="3" style="color:var(--text-dim);">Loading…</td></tr>
+            </tbody>
+          </table>
+          <div class="hint" style="padding:0 18px 16px;">Departments added here appear automatically in Add Employee, Edit Profile and all filters — no need to edit them separately in each place.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<footer style="text-align:center;padding:22px 14px calc(22px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);color:var(--text-dim);font-size:12px;line-height:1.7;">
+  <div>This software is owned by, and all rights reserved by, <strong style="color:var(--text);">Md. Redoy Islam Rabby</strong>.</div>
+  <div>For more information, please call <strong style="color:var(--text);">+880 1780-960370</strong>.</div>
+</footer>
+
+<!-- Add/Edit Department Modal -->
+<div class="modal-overlay" id="addDeptModal">
+  <div class="modal">
+    <div class="modal-head"><h3 id="deptModalTitle">Add department</h3><button class="modal-close" onclick="closeModal('addDeptModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Department name</label><input id="deptNameInput" placeholder="e.g. Warehouse, IT, Security"></div>
+      <div class="hint">This name will show up in the department dropdown everywhere — Add Employee, Edit Profile, Attendance filters and Reports.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('addDeptModal')">Cancel</button>
+      <button class="btn primary" onclick="saveDepartment()">Save department</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Employee Modal -->
+<div class="modal-overlay" id="addEmpModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Add employee</h3><button class="modal-close" onclick="closeModal('addEmpModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Full name</label><input id="newEmpName" placeholder="e.g. Kamal Hossain"></div>
+      <div class="field-row">
+        <div class="field"><label>Fingerprint ID (from device)</label><input id="newEmpFingerprint" placeholder="e.g. 1012"></div>
+        <div class="field">
+          <label>Department</label>
+          <select id="newEmpDept" data-dept-select></select>
+          <div class="hint" style="cursor:pointer;color:var(--amber);" onclick="closeModal('addEmpModal');openAddDeptModal();">+ Add new department</div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Designation</label><input id="newEmpDesignation" placeholder="e.g. Machine Operator"></div>
+        <div class="field"><label>Joining date</label><input id="newEmpJoinDate" type="date"></div>
+      </div>
+      <div class="field"><label>Monthly salary (৳)</label><input id="newEmpSalary" type="number" placeholder="e.g. 18000"></div>
+      <div class="hint">The fingerprint ID must match the user ID enrolled on the ZKTeco device — this is how attendance logs get linked to this employee.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('addEmpModal')">Cancel</button>
+      <button class="btn primary" onclick="addEmployee()">Add employee</button>
+    </div>
+  </div>
+</div>
+
+<!-- Payslip Modal -->
+<div class="modal-overlay" id="payslipModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Payslip — November 2026</h3><button class="modal-close" onclick="closeModal('payslipModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="emp-cell"><div class="emp-avatar">SA</div><div><div class="emp-name">Shamima Akter</div><div class="emp-sub">Accountant · Accounts</div></div></div>
+      <div>
+        <div class="payslip-row"><span>Base salary</span><span>৳ 32,000</span></div>
+        <div class="payslip-row"><span>Present days</span><span>25 / 26</span></div>
+        <div class="payslip-row deduct"><span>Absence deduction</span><span>− ৳ 1,230</span></div>
+        <div class="payslip-row"><span>Net payable</span><span>৳ 30,770</span></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('payslipModal')">Close</button>
+      <button class="btn primary">Download PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal-overlay" id="editProfileModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Edit profile</h3><button class="modal-close" onclick="closeModal('editProfileModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Full name</label><input id="profileNameEditField" value="" readonly style="opacity:.6;"></div>
+      <div class="field-row">
+        <div class="field">
+          <label>Department</label>
+          <select id="profileDeptEditSelect" data-dept-select></select>
+          <div class="hint" style="cursor:pointer;color:var(--amber);" onclick="closeModal('editProfileModal');openAddDeptModal();">+ Add new department</div>
+        </div>
+        <div class="field"><label>Designation</label><input id="profileDesigEditField" value=""></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Phone</label><input id="profilePhoneEditField" value=""></div>
+        <div class="field"><label>Status</label><select id="profileStatusEditSelect"><option>Active</option><option>Inactive</option><option>On leave</option></select></div>
+      </div>
+      <div class="hint">Changing department or designation here updates it everywhere — reports, payroll sheet and this profile. Weekly roster / shift timing is edited separately from the profile page.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('editProfileModal')">Cancel</button>
+      <button class="btn primary" onclick="saveProfileEdits()">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Set Salary Modal -->
+<div class="modal-overlay" id="setSalaryModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Set salary</h3><button class="modal-close" onclick="closeModal('setSalaryModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="emp-cell"><div class="emp-avatar" id="salaryModalAvatar">--</div><div><div class="emp-name" id="salaryModalName">—</div><div class="emp-sub" id="salaryModalCurrent">—</div></div></div>
+      <div class="field"><label>New monthly salary (৳)</label><input id="newSalaryAmount" type="number" placeholder="e.g. 32000"></div>
+      <div class="field"><label>Effective from</label><input id="newSalaryEffectiveFrom" type="date"></div>
+      <div class="hint">This change applies from the selected month onward. Past payslips stay unchanged, and the old amount is kept in salary history.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('setSalaryModal')">Cancel</button>
+      <button class="btn primary" onclick="saveNewSalary()">Update salary</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Roster Modal -->
+<div class="modal-overlay" id="editRosterModal">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-head"><h3>Weekly roster — Shamima Akter</h3><button class="modal-close" onclick="closeModal('editRosterModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="hint" style="margin-top:-4px;">Set a different shift for each day. Pick "Custom" to type exact start/end times for a one-off change.</div>
+
+      <div class="field-row" style="grid-template-columns:70px 1fr 1fr;align-items:end;">
+        <div class="field"><label>Day</label><input value="Saturday" readonly></div>
+        <div class="field"><label>Shift type</label><select><option selected>Day (10:00 AM – 8:00 PM)</option><option>Evening (3:00 PM – 8:00 AM)</option><option>Night (9:00 PM – 8:00 AM)</option><option>Off</option><option>Custom</option></select></div>
+        <div class="field"><label>Hours</label><input value="10:00 AM – 8:00 PM"></div>
+      </div>
+      <div class="field-row" style="grid-template-columns:70px 1fr 1fr;align-items:end;">
+        <div class="field"><input value="Sunday" readonly></div>
+        <div class="field"><select><option>Day (10:00 AM – 8:00 PM)</option><option selected>Evening (3:00 PM – 8:00 AM)</option><option>Night (9:00 PM – 8:00 AM)</option><option>Off</option><option>Custom</option></select></div>
+        <div class="field"><input value="3:00 PM – 8:00 AM"></div>
+      </div>
+      <div class="field-row" style="grid-template-columns:70px 1fr 1fr;align-items:end;">
+        <div class="field"><input value="Monday" readonly></div>
+        <div class="field"><select><option>Day (10:00 AM – 8:00 PM)</option><option>Evening (3:00 PM – 8:00 AM)</option><option selected>Night (9:00 PM – 8:00 AM)</option><option>Off</option><option>Custom</option></select></div>
+        <div class="field"><input value="9:00 PM – 8:00 AM"></div>
+      </div>
+      <div class="field-row" style="grid-template-columns:70px 1fr 1fr;align-items:end;">
+        <div class="field"><input value="Tuesday" readonly></div>
+        <div class="field"><select><option selected>Day (10:00 AM – 8:00 PM)</option><option>Evening (3:00 PM – 8:00 AM)</option><option>Night (9:00 PM – 8:00 AM)</option><option>Off</option><option>Custom</option></select></div>
+        <div class="field"><input value="10:00 AM – 8:00 PM"></div>
+      </div>
+      <div class="field-row" style="grid-template-columns:70px 1fr 1fr;align-items:end;">
+        <div class="field"><input value="Wednesday" readonly></div>
+        <div class="field"><select><option selected>Day (10:00 AM – 8:00 PM)</option><option>Evening (3:00 PM – 8:00 AM)</option><option>Night (9:00 PM – 8:00 AM)</option><option>Off</option><option>Custom</option></select></div>
+        <div class="field"><input value="10:00 AM – 8:00 PM"></div>
+      </div>
+      <div class="field-row" style="grid-template-columns:70px 1fr 1fr;align-items:end;">
+        <div class="field"><input value="Thursday" readonly></div>
+        <div class="field"><select><option>Day (10:00 AM – 8:00 PM)</option><option>Evening (3:00 PM – 8:00 AM)</option><option>Night (9:00 PM – 8:00 AM)</option><option selected>Off</option><option>Custom</option></select></div>
+        <div class="field"><input value="—" readonly></div>
+      </div>
+      <div class="field-row" style="grid-template-columns:70px 1fr 1fr;align-items:end;">
+        <div class="field"><input value="Friday" readonly></div>
+        <div class="field"><select><option>Day (10:00 AM – 8:00 PM)</option><option>Evening (3:00 PM – 8:00 AM)</option><option>Night (9:00 PM – 8:00 AM)</option><option selected>Weekly off</option><option>Custom</option></select></div>
+        <div class="field"><input value="—" readonly></div>
+      </div>
+
+      <div class="hint">An overnight shift (like 9:00 PM – 8:00 AM) is matched against the next morning's check-out automatically, so it won't show as a missing checkout.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('editRosterModal')">Cancel</button>
+      <button class="btn primary" onclick="closeModal('editRosterModal')">Save roster</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Advance Modal -->
+<div class="modal-overlay" id="advanceModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Add staff advance</h3><button class="modal-close" onclick="closeModal('advanceModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="emp-cell"><div class="emp-avatar" id="advanceModalAvatar">--</div><div><div class="emp-name" id="advanceModalName">—</div></div></div>
+      <div class="field-row">
+        <div class="field"><label>Amount (৳)</label><input id="advanceAmount" type="number" placeholder="e.g. 5000"></div>
+        <div class="field"><label>Date given</label><input id="advanceDate" type="date"></div>
+      </div>
+      <div class="field"><label>Reason (optional)</label><input id="advanceReason" placeholder="e.g. Family emergency"></div>
+      <div class="hint">This will show in the employee's profile and can be deducted from a future payslip.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('advanceModal')">Cancel</button>
+      <button class="btn primary" onclick="saveAdvance()">Save advance</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Meal Bill Modal -->
+<div class="modal-overlay" id="mealModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Add meal bill</h3><button class="modal-close" onclick="closeModal('mealModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="emp-cell"><div class="emp-avatar" id="mealModalAvatar">--</div><div><div class="emp-name" id="mealModalName">—</div></div></div>
+      <div class="field-row">
+        <div class="field"><label>Amount (৳)</label><input id="mealAmount" type="number" placeholder="e.g. 1500"></div>
+        <div class="field"><label>Date</label><input id="mealDate" type="date"></div>
+      </div>
+      <div class="field"><label>Description (optional)</label><input id="mealDescription" placeholder="e.g. Lunch - November"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('mealModal')">Cancel</button>
+      <button class="btn primary" onclick="saveMealBill()">Save meal bill</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Medical Bill Modal -->
+<div class="modal-overlay" id="medicalModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Add medical bill</h3><button class="modal-close" onclick="closeModal('medicalModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="emp-cell"><div class="emp-avatar" id="medicalModalAvatar">--</div><div><div class="emp-name" id="medicalModalName">—</div></div></div>
+      <div class="field-row">
+        <div class="field"><label>Amount (৳)</label><input id="medicalAmount" type="number" placeholder="e.g. 2000"></div>
+        <div class="field"><label>Date</label><input id="medicalDate" type="date"></div>
+      </div>
+      <div class="field"><label>Description (optional)</label><input id="medicalDescription" placeholder="e.g. Doctor visit, Medicine"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('medicalModal')">Cancel</button>
+      <button class="btn primary" onclick="saveMedicalBill()">Save medical bill</button>
+    </div>
+  </div>
+</div>
+
+<!-- Correction Modal -->
+<div class="modal-overlay" id="correctionModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Correct attendance record</h3><button class="modal-close" onclick="closeModal('correctionModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Employee</label><select id="correctionEmpSelect"><option value="">Select employee…</option></select></div>
+      <div class="field"><label>Date</label><input id="correctionDate" type="date"></div>
+      <div class="field-row">
+        <div class="field"><label>Check in (optional)</label><input id="correctionCheckIn" type="time"></div>
+        <div class="field"><label>Check out (optional)</label><input id="correctionCheckOut" type="time"></div>
+      </div>
+      <div class="field"><label>Status</label>
+        <select id="correctionStatus">
+          <option value="Present">Present</option>
+          <option value="Late">Late</option>
+          <option value="Absent">Absent</option>
+          <option value="Leave">Leave</option>
+          <option value="Holiday">Holiday</option>
+        </select>
+      </div>
+      <div class="hint">This overwrites any existing record for this employee on this date, and is marked "Manual" so it's clear it wasn't from the device.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('correctionModal')">Cancel</button>
+      <button class="btn primary" onclick="saveCorrection()">Save correction</button>
+    </div>
+  </div>
+</div>
+
+<!-- Holiday Modal -->
+<div class="modal-overlay" id="holidayModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Add holiday</h3><button class="modal-close" onclick="closeModal('holidayModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Holiday name</label><input id="holidayName" placeholder="e.g. Independence Day"></div>
+      <div class="field-row">
+        <div class="field"><label>Date</label><input id="holidayDate" type="date"></div>
+        <div class="field"><label>Type</label>
+          <select id="holidayType">
+            <option value="National">National</option>
+            <option value="Religious">Religious</option>
+            <option value="Company">Company</option>
+            <option value="Optional">Optional</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Description (optional)</label><input id="holidayDescription" placeholder="e.g. Office closed for all staff"></div>
+      <div class="hint">Applies to all employees. Attendance on this date is marked Holiday instead of Absent.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('holidayModal')">Cancel</button>
+      <button class="btn primary" onclick="saveHoliday()">Save holiday</button>
+    </div>
+  </div>
+</div>
+
+<!-- Leave Modal -->
+<div class="modal-overlay" id="leaveModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Add leave</h3><button class="modal-close" onclick="closeModal('leaveModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Employee</label><select id="leaveEmp"></select></div>
+      <div class="field-row">
+        <div class="field"><label>Leave type</label>
+          <select id="leaveType"><option value="Casual">Casual</option><option value="Sick">Sick</option><option value="Earned">Earned</option><option value="Unpaid">Unpaid</option><option value="Other">Other</option></select>
+        </div>
+        <div class="field"><label>Status</label>
+          <select id="leaveInitialStatus"><option value="Pending">Pending</option><option value="Approved">Approved</option></select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>From</label><input id="leaveFrom" type="date"></div>
+        <div class="field"><label>To</label><input id="leaveTo" type="date"></div>
+      </div>
+      <div class="field"><label>Reason (optional)</label><input id="leaveReason" placeholder="e.g. Family function"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('leaveModal')">Cancel</button>
+      <button class="btn primary" onclick="saveLeave()">Save leave</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== Supabase setup =====================
+const SUPABASE_URL = "https://lrhlmalvppklxandtwhk.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxyaGxtYWx2cHBrbHhhbmR0d2hrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE1NjU0ODMsImV4cCI6MjEwNzE0MTQ4M30.TNVfzGHEwh20sJtLJMl2O1Dl4R8rDpLhV5isMUX3Kmk";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let currentProfileEmployeeId = null;
+let departmentsCache = [];
+
+function fmtTaka(n){
+  if(n===null||n===undefined) return '৳ 0';
+  return '৳ ' + Number(n).toLocaleString('en-IN');
+}
+function fmtTime(ts){
+  if(!ts) return '—';
+  const d = new Date(ts);
+  return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+}
+function fmtDateShort(d){
+  const dt = new Date(d);
+  return dt.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+function initials(name){
+  return (name||'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
+}
+function badgeClass(status){
+  const map = {Present:'present',Late:'late',Absent:'absent',Leave:'leave',Holiday:'leave'};
+  return map[status] || 'present';
+}
+
+// ===================== Departments =====================
+async function loadDepartments(){
+  const { data, error } = await sb.from('departments').select('id, name').order('name');
+  if(error){ console.error(error); return; }
+  departmentsCache = data || [];
+  renderDepartmentOptions();
+  renderDepartmentsTable();
+}
+
+function renderDepartmentOptions(){
+  document.querySelectorAll('select[data-dept-select]').forEach(sel=>{
+    const current = sel.value;
+    sel.innerHTML = departmentsCache.map(d=>`<option value="${d.id}">${d.name}</option>`).join('');
+    if(current) sel.value = current;
+  });
+  document.querySelectorAll('select[data-dept-filter]').forEach(sel=>{
+    const current = sel.value;
+    sel.innerHTML = `<option value="">All departments</option>` + departmentsCache.map(d=>`<option value="${d.id}">${d.name}</option>`).join('');
+    if(current) sel.value = current;
+  });
+}
+
+async function renderDepartmentsTable(){
+  const tbody = document.getElementById('departmentsTableBody');
+  if(!tbody) return;
+  const { data: employees } = await sb.from('employees').select('department_id');
+  const counts = {};
+  (employees||[]).forEach(e=>{ if(e.department_id) counts[e.department_id]=(counts[e.department_id]||0)+1; });
+  tbody.innerHTML = departmentsCache.map(d=>`
+    <tr>
+      <td>${d.name}</td>
+      <td>${counts[d.id]||0}</td>
+      <td>
+        <button class="btn ghost" onclick="editDepartment('${d.id}','${d.name.replace(/'/g,"\\'")}')">Edit</button>
+        <button class="btn danger-ghost" onclick="deleteDepartment('${d.id}')">Delete</button>
+      </td>
+    </tr>`).join('') || `<tr><td colspan="3" style="color:var(--text-dim);">No departments yet.</td></tr>`;
+}
+
+let editingDeptId = null;
+function openAddDeptModal(){
+  editingDeptId = null;
+  document.getElementById('deptModalTitle').textContent = 'Add department';
+  document.getElementById('deptNameInput').value = '';
+  openModal('addDeptModal');
+}
+function editDepartment(id, name){
+  editingDeptId = id;
+  document.getElementById('deptModalTitle').textContent = 'Edit department';
+  document.getElementById('deptNameInput').value = name;
+  openModal('addDeptModal');
+}
+async function saveDepartment(){
+  const name = document.getElementById('deptNameInput').value.trim();
+  if(!name) return;
+  if(editingDeptId){
+    await sb.from('departments').update({name}).eq('id', editingDeptId);
+  } else {
+    await sb.from('departments').insert({name});
+  }
+  closeModal('addDeptModal');
+  loadDepartments();
+}
+async function deleteDepartment(id){
+  if(!confirm('Delete this department? Employees in it will keep their records but lose the department tag.')) return;
+  await sb.from('departments').delete().eq('id', id);
+  loadDepartments();
+}
+
+// ===================== Employees =====================
+let showInactiveEmployees = false;
+
+async function loadEmployees(){
+  let query = sb.from('employees').select('*, departments(name)').order('full_name');
+  if(!showInactiveEmployees){
+    query = query.neq('status', 'Inactive');
+  }
+  const { data, error } = await query;
+  const tbody = document.getElementById('employeesTableBody');
+  if(error){ console.error(error); if(tbody) tbody.innerHTML = `<tr><td colspan="6" style="color:var(--red);">Failed to load employees.</td></tr>`; return; }
+  if(!tbody) return;
+  if(!data || data.length===0){
+    tbody.innerHTML = `<tr><td colspan="6" style="color:var(--text-dim);">No employees yet — click "+ Add employee" to get started.</td></tr>`;
+    document.getElementById('employeeCountLabel').textContent = `All employees (0)`;
+    return;
+  }
+  tbody.innerHTML = data.map(e=>`
+    <tr>
+      <td><div class="emp-cell"><div class="emp-avatar">${initials(e.full_name)}</div><div><div class="emp-name clickable" onclick="openProfile('${e.id}')">${e.full_name}</div><div class="emp-sub">${e.designation||''}${e.status==='Inactive' ? ' · <span style=\"color:var(--red);\">Inactive</span>' : ''}</div></div></div></td>
+      <td>#${e.fingerprint_id}</td>
+      <td>${e.departments?.name || '—'}</td>
+      <td>${new Date(e.join_date).toLocaleDateString('en-US',{month:'short',year:'numeric'})}</td>
+      <td>${fmtTaka(e.monthly_salary)}</td>
+      <td><button class="btn ghost" onclick="openProfile('${e.id}')">View</button><button class="btn danger-ghost" onclick="removeEmployee('${e.id}')">Remove</button></td>
+    </tr>`).join('');
+  document.getElementById('employeeCountLabel').textContent = `All employees (${data.length})`;
+}
+
+function toggleShowInactive(){
+  showInactiveEmployees = !showInactiveEmployees;
+  const btn = document.getElementById('toggleInactiveBtn');
+  if(btn) btn.textContent = showInactiveEmployees ? 'Hide inactive' : 'Show inactive';
+  loadEmployees();
+}
+
+async function addEmployee(){
+  const name = document.getElementById('newEmpName').value.trim();
+  const fp = document.getElementById('newEmpFingerprint').value.trim();
+  const dept = document.getElementById('newEmpDept').value;
+  const designation = document.getElementById('newEmpDesignation').value.trim();
+  const joinDate = document.getElementById('newEmpJoinDate').value || new Date().toISOString().slice(0,10);
+  const salary = parseFloat(document.getElementById('newEmpSalary').value) || 0;
+
+  if(!name || !fp){ alert('Name and Fingerprint ID are required.'); return; }
+
+  const { error } = await sb.from('employees').insert({
+    full_name: name, fingerprint_id: fp, department_id: dept || null,
+    designation, join_date: joinDate, monthly_salary: salary
+  });
+  if(error){ alert('Could not add employee: ' + error.message); return; }
+  closeModal('addEmpModal');
+  ['newEmpName','newEmpFingerprint','newEmpDesignation','newEmpSalary'].forEach(id=>document.getElementById(id).value='');
+  loadEmployees();
+}
+
+async function removeEmployee(id){
+  const choice = prompt(
+    'Type "deactivate" to mark this employee Inactive (keeps their attendance/payroll history, hides them from the active list)\n' +
+    'or type "delete" to permanently delete them and ALL their records (cannot be undone).\n\n' +
+    'Type deactivate or delete:'
+  );
+  if(!choice) return;
+  const normalized = choice.trim().toLowerCase();
+
+  if(normalized === 'delete'){
+    if(!confirm('Are you absolutely sure? This permanently deletes the employee and all their attendance, payroll, roster, advances and bills. This cannot be undone.')) return;
+    const { error } = await sb.from('employees').delete().eq('id', id);
+    if(error){ alert('Could not delete employee: ' + error.message); return; }
+  } else if(normalized === 'deactivate'){
+    const { error } = await sb.from('employees').update({status:'Inactive'}).eq('id', id);
+    if(error){ alert('Could not deactivate employee: ' + error.message); return; }
+  } else {
+    return; // unrecognized input, do nothing
+  }
+
+  loadEmployees();
+}
+
+// ===================== Employee profile =====================
+async function openProfile(employeeId){
+  currentProfileEmployeeId = employeeId;
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-profile').classList.add('active');
+  document.getElementById('pageTitle').textContent='Employee profile';
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarBackdrop').classList.remove('open');
+
+  const { data: emp } = await sb.from('employees').select('*, departments(name)').eq('id', employeeId).single();
+  if(!emp) return;
+
+  document.getElementById('profileAvatar').textContent = initials(emp.full_name);
+  document.getElementById('profileName').textContent = emp.full_name;
+  document.getElementById('profileSub').textContent = `${emp.designation||''} · ${emp.departments?.name||'No department'} · Fingerprint #${emp.fingerprint_id}`;
+  document.getElementById('profileJoined').textContent = `Joined ${new Date(emp.join_date).toLocaleDateString('en-US',{month:'long',year:'numeric'})}`;
+  document.getElementById('profileSalaryStat').textContent = fmtTaka(emp.monthly_salary);
+  document.getElementById('profileDeptField').value = emp.departments?.name || '';
+  document.getElementById('profileDesigField').value = emp.designation || '';
+  document.getElementById('profilePhoneField').value = emp.phone || '';
+  document.getElementById('profileStatusField').value = emp.status || 'Active';
+
+  // populate edit modals
+  document.getElementById('profileNameEditField').value = emp.full_name;
+  document.getElementById('profileDesigEditField').value = emp.designation || '';
+  document.getElementById('profilePhoneEditField').value = emp.phone || '';
+  document.getElementById('profileStatusEditSelect').value = emp.status || 'Active';
+  if(emp.department_id) document.getElementById('profileDeptEditSelect').value = emp.department_id;
+
+  document.getElementById('salaryModalAvatar').textContent = initials(emp.full_name);
+  document.getElementById('salaryModalName').textContent = emp.full_name;
+  document.getElementById('salaryModalCurrent').textContent = `Current: ${fmtTaka(emp.monthly_salary)} / month`;
+  document.getElementById('newSalaryAmount').value = emp.monthly_salary;
+
+  loadProfileAttendance(employeeId);
+  loadProfileSalaryHistory(employeeId);
+  loadProfileRoster(employeeId);
+  loadProfileAdvances(employeeId);
+  loadProfileMeals(employeeId);
+  loadProfileMedical(employeeId);
+}
+
+// ===================== Advances / Meal / Medical =====================
+function advanceStatusBadge(status){
+  const map = {Pending:'late', Deducted:'present', Waived:'leave', 'Paid by company':'present', Unpaid:'late', Reimbursed:'present', 'Company paid':'present'};
+  return map[status] || 'late';
+}
+
+async function loadProfileAdvances(employeeId){
+  const tbody = document.getElementById('profileAdvancesBody');
+  const { data } = await sb.from('advances').select('*').eq('employee_id', employeeId).order('date_given',{ascending:false});
+  if(!data || data.length===0){ tbody.innerHTML = `<tr><td colspan="5" style="color:var(--text-dim);">No advances recorded.</td></tr>`; return; }
+  tbody.innerHTML = data.map(r=>`
+    <tr>
+      <td>${fmtDateShort(r.date_given)}</td>
+      <td>${fmtTaka(r.amount)}</td>
+      <td>${r.reason||'—'}</td>
+      <td><span class="badge ${advanceStatusBadge(r.status)}">${r.status}</span></td>
+      <td>${r.status==='Pending' ? `<button class="btn ghost" onclick="markAdvanceDeducted('${r.id}','${employeeId}')">Mark deducted</button>` : ''}</td>
+    </tr>`).join('');
+}
+async function markAdvanceDeducted(id, employeeId){
+  await sb.from('advances').update({status:'Deducted'}).eq('id', id);
+  loadProfileAdvances(employeeId);
+}
+
+async function loadProfileMeals(employeeId){
+  const tbody = document.getElementById('profileMealBody');
+  const { data } = await sb.from('meal_bills').select('*').eq('employee_id', employeeId).order('bill_date',{ascending:false});
+  if(!data || data.length===0){ tbody.innerHTML = `<tr><td colspan="4" style="color:var(--text-dim);">No meal bills recorded.</td></tr>`; return; }
+  tbody.innerHTML = data.map(r=>`
+    <tr>
+      <td>${fmtDateShort(r.bill_date)}</td>
+      <td>${fmtTaka(r.amount)}</td>
+      <td>${r.description||'—'}</td>
+      <td><span class="badge ${advanceStatusBadge(r.status)}">${r.status}</span></td>
+    </tr>`).join('');
+}
+
+async function loadProfileMedical(employeeId){
+  const tbody = document.getElementById('profileMedicalBody');
+  const { data } = await sb.from('medical_bills').select('*').eq('employee_id', employeeId).order('bill_date',{ascending:false});
+  if(!data || data.length===0){ tbody.innerHTML = `<tr><td colspan="4" style="color:var(--text-dim);">No medical bills recorded.</td></tr>`; return; }
+  tbody.innerHTML = data.map(r=>`
+    <tr>
+      <td>${fmtDateShort(r.bill_date)}</td>
+      <td>${fmtTaka(r.amount)}</td>
+      <td>${r.description||'—'}</td>
+      <td><span class="badge ${advanceStatusBadge(r.status)}">${r.status}</span></td>
+    </tr>`).join('');
+}
+
+async function openAdvanceModal(){
+  if(!currentProfileEmployeeId) return;
+  const { data: emp } = await sb.from('employees').select('full_name').eq('id', currentProfileEmployeeId).single();
+  document.getElementById('advanceModalAvatar').textContent = initials(emp.full_name);
+  document.getElementById('advanceModalName').textContent = emp.full_name;
+  document.getElementById('advanceAmount').value = '';
+  document.getElementById('advanceReason').value = '';
+  document.getElementById('advanceDate').value = new Date().toISOString().slice(0,10);
+  openModal('advanceModal');
+}
+async function saveAdvance(){
+  const amount = parseFloat(document.getElementById('advanceAmount').value);
+  const date_given = document.getElementById('advanceDate').value;
+  const reason = document.getElementById('advanceReason').value.trim();
+  if(!amount || !date_given) { alert('Amount and date are required.'); return; }
+  await sb.from('advances').insert({ employee_id: currentProfileEmployeeId, amount, date_given, reason });
+  closeModal('advanceModal');
+  loadProfileAdvances(currentProfileEmployeeId);
+}
+
+async function openMealModal(){
+  if(!currentProfileEmployeeId) return;
+  const { data: emp } = await sb.from('employees').select('full_name').eq('id', currentProfileEmployeeId).single();
+  document.getElementById('mealModalAvatar').textContent = initials(emp.full_name);
+  document.getElementById('mealModalName').textContent = emp.full_name;
+  document.getElementById('mealAmount').value = '';
+  document.getElementById('mealDescription').value = '';
+  document.getElementById('mealDate').value = new Date().toISOString().slice(0,10);
+  openModal('mealModal');
+}
+async function saveMealBill(){
+  const amount = parseFloat(document.getElementById('mealAmount').value);
+  const bill_date = document.getElementById('mealDate').value;
+  const description = document.getElementById('mealDescription').value.trim();
+  if(!amount || !bill_date) { alert('Amount and date are required.'); return; }
+  await sb.from('meal_bills').insert({ employee_id: currentProfileEmployeeId, amount, bill_date, description });
+  closeModal('mealModal');
+  loadProfileMeals(currentProfileEmployeeId);
+}
+
+async function openMedicalModal(){
+  if(!currentProfileEmployeeId) return;
+  const { data: emp } = await sb.from('employees').select('full_name').eq('id', currentProfileEmployeeId).single();
+  document.getElementById('medicalModalAvatar').textContent = initials(emp.full_name);
+  document.getElementById('medicalModalName').textContent = emp.full_name;
+  document.getElementById('medicalAmount').value = '';
+  document.getElementById('medicalDescription').value = '';
+  document.getElementById('medicalDate').value = new Date().toISOString().slice(0,10);
+  openModal('medicalModal');
+}
+async function saveMedicalBill(){
+  const amount = parseFloat(document.getElementById('medicalAmount').value);
+  const bill_date = document.getElementById('medicalDate').value;
+  const description = document.getElementById('medicalDescription').value.trim();
+  if(!amount || !bill_date) { alert('Amount and date are required.'); return; }
+  await sb.from('medical_bills').insert({ employee_id: currentProfileEmployeeId, amount, bill_date, description });
+  closeModal('medicalModal');
+  loadProfileMedical(currentProfileEmployeeId);
+}
+
+async function loadProfileAttendance(employeeId){
+  const tbody = document.getElementById('profileAttendanceBody');
+  const { data } = await sb.from('attendance').select('*').eq('employee_id', employeeId).order('log_date', {ascending:false}).limit(15);
+  if(!data || data.length===0){ tbody.innerHTML = `<tr><td colspan="5" style="color:var(--text-dim);">No attendance records yet.</td></tr>`; return; }
+  tbody.innerHTML = data.map(r=>`
+    <tr>
+      <td>${fmtDateShort(r.log_date)}</td>
+      <td>${fmtTime(r.check_in)}</td>
+      <td>${fmtTime(r.check_out)}</td>
+      <td>${r.worked_minutes ? Math.floor(r.worked_minutes/60)+'h '+(r.worked_minutes%60)+'m' : '—'}</td>
+      <td><span class="badge ${badgeClass(r.status)}">${r.status}</span></td>
+    </tr>`).join('');
+
+  const present = data.filter(r=>r.status==='Present'||r.status==='Late').length;
+  const late = data.filter(r=>r.status==='Late').length;
+  document.getElementById('profilePresentStat').textContent = `${present} / ${data.length}`;
+  document.getElementById('profileLateStat').textContent = late;
+}
+
+async function loadProfileSalaryHistory(employeeId){
+  const tbody = document.getElementById('profileSalaryHistoryBody');
+  const { data } = await sb.from('payroll').select('*').eq('employee_id', employeeId).order('period_year',{ascending:false}).order('period_month',{ascending:false}).limit(12);
+  if(!data || data.length===0){ tbody.innerHTML = `<tr><td colspan="5" style="color:var(--text-dim);">No payroll history yet.</td></tr>`; return; }
+  const monthNames = ['','January','February','March','April','May','June','July','August','September','October','November','December'];
+  tbody.innerHTML = data.map(r=>`
+    <tr>
+      <td>${monthNames[r.period_month]} ${r.period_year}</td>
+      <td>${fmtTaka(r.base_salary)}</td>
+      <td>${fmtTaka(r.deduction)}</td>
+      <td>${fmtTaka(r.net_pay)}</td>
+      <td><span class="badge ${r.status==='Paid'?'present':'late'}">${r.status}</span></td>
+    </tr>`).join('');
+}
+
+async function loadProfileRoster(employeeId){
+  const tbody = document.getElementById('profileRosterBody');
+  const { data } = await sb.from('roster').select('*').eq('employee_id', employeeId).order('day_of_week');
+  const dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  if(!data || data.length===0){ tbody.innerHTML = `<tr><td colspan="3" style="color:var(--text-dim);">No roster set — click "Edit roster" to configure weekly shifts.</td></tr>`; return; }
+  const byDay = {};
+  data.forEach(r=>byDay[r.day_of_week]=r);
+  tbody.innerHTML = dayNames.map((name,i)=>{
+    const r = byDay[i];
+    if(!r || r.shift_type==='Off' || r.shift_type==='WeeklyOff'){
+      return `<tr><td>${name}</td><td>${r?.shift_type==='WeeklyOff'?'Weekly off':'Off'}</td><td>—</td></tr>`;
+    }
+    const hours = `${r.start_time?.slice(0,5)||''} – ${r.end_time?.slice(0,5)||''}${r.overnight?' (overnight)':''}`;
+    return `<tr><td>${name}</td><td>${r.shift_type} shift</td><td>${hours}</td></tr>`;
+  }).join('');
+}
+
+async function saveProfileEdits(){
+  if(!currentProfileEmployeeId) return;
+  const deptName = document.getElementById('profileDeptEditSelect').value;
+  const designation = document.getElementById('profileDesigEditField').value.trim();
+  const phone = document.getElementById('profilePhoneEditField').value.trim();
+  const status = document.getElementById('profileStatusEditSelect').value;
+
+  await sb.from('employees').update({
+    department_id: deptName || null, designation, phone, status
+  }).eq('id', currentProfileEmployeeId);
+
+  closeModal('editProfileModal');
+  openProfile(currentProfileEmployeeId);
+  loadEmployees();
+}
+
+async function saveNewSalary(){
+  if(!currentProfileEmployeeId) return;
+  const amount = parseFloat(document.getElementById('newSalaryAmount').value);
+  const effectiveFrom = document.getElementById('newSalaryEffectiveFrom').value;
+  if(!amount || !effectiveFrom) return;
+
+  await sb.from('salary_history').insert({ employee_id: currentProfileEmployeeId, amount, effective_from: effectiveFrom });
+  await sb.from('employees').update({ monthly_salary: amount }).eq('id', currentProfileEmployeeId);
+
+  closeModal('setSalaryModal');
+  openProfile(currentProfileEmployeeId);
+}
+
+async function removeEmployeeFromProfile(){
+  if(!currentProfileEmployeeId) return;
+  await removeEmployee(currentProfileEmployeeId);
+  goBackToEmployees();
+}
+
+function goBackToEmployees(){
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  document.querySelector('.nav-item[data-view="employees"]').classList.add('active');
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-employees').classList.add('active');
+  document.getElementById('pageTitle').textContent='Employees';
+}
+
+// ===================== Export helpers =====================
+function downloadCSV(filename, rows){
+  // rows: array of arrays (first row = headers)
+  const csvContent = rows.map(row =>
+    row.map(cell => {
+      const val = (cell===null||cell===undefined) ? '' : String(cell);
+      // escape quotes and wrap in quotes if it has comma/quote/newline
+      if(/[",\n]/.test(val)){
+        return '"' + val.replace(/"/g,'""') + '"';
+      }
+      return val;
+    }).join(',')
+  ).join('\r\n');
+
+  const blob = new Blob(['\uFEFF' + csvContent], {type:'text/csv;charset=utf-8;'}); // BOM for Excel to show Bengali/Unicode correctly
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename.endsWith('.csv') ? filename : filename + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+async function exportEmployees(){
+  let query = sb.from('employees').select('*, departments(name)').order('full_name');
+  if(!showInactiveEmployees) query = query.neq('status', 'Inactive');
+  const { data, error } = await query;
+  if(error || !data){ alert('Could not export employees.'); return; }
+  const rows = [['Name','Fingerprint ID','Department','Designation','Phone','Status','Join Date','Monthly Salary']];
+  data.forEach(e=>rows.push([e.full_name, e.fingerprint_id, e.departments?.name||'', e.designation||'', e.phone||'', e.status, e.join_date, e.monthly_salary]));
+  downloadCSV('employees.csv', rows);
+}
+
+async function exportAttendance(){
+  const { data, error } = await sb.from('attendance').select('*, employees(full_name)').order('log_date',{ascending:false}).limit(2000);
+  if(error || !data){ alert('Could not export attendance.'); return; }
+  const rows = [['Employee','Date','Check In','Check Out','Worked Minutes','Status']];
+  data.forEach(r=>rows.push([r.employees?.full_name||'', r.log_date, r.check_in?new Date(r.check_in).toLocaleString():'', r.check_out?new Date(r.check_out).toLocaleString():'', r.worked_minutes||'', r.status]));
+  downloadCSV('attendance.csv', rows);
+}
+
+async function exportPayroll(){
+  const { data, error } = await sb.from('payroll').select('*, employees(full_name)').order('period_year',{ascending:false}).order('period_month',{ascending:false});
+  if(error || !data){ alert('Could not export payroll.'); return; }
+  const rows = [['Employee','Month','Year','Base Salary','Present Days','Absent Days','Deduction','Advance Deduction','Meal Deduction','Medical Deduction','Net Pay','Status']];
+  data.forEach(r=>rows.push([r.employees?.full_name||'', r.period_month, r.period_year, r.base_salary, r.present_days, r.absent_days, r.deduction, r.advance_deduction, r.meal_deduction, r.medical_deduction, r.net_pay, r.status]));
+  downloadCSV('payroll.csv', rows);
+}
+
+async function exportLeave(){
+  const { data, error } = await sb.from('leave_requests').select('*, employees(full_name)').order('from_date',{ascending:false});
+  if(error || !data){ alert('Could not export leave records.'); return; }
+  const rows = [['Employee','Type','From','To','Days','Status','Reason']];
+  data.forEach(r=>rows.push([r.employees?.full_name||'', r.leave_type, r.from_date, r.to_date, r.days, r.status, r.reason||'']));
+  downloadCSV('leave.csv', rows);
+}
+
+async function exportDailyAttendance(){
+  const dateInput = document.getElementById('dailyReportDate');
+  const date = dateInput ? dateInput.value : new Date().toISOString().slice(0,10);
+  const { data, error } = await sb.from('attendance').select('*, employees(full_name, departments(name))').eq('log_date', date);
+  if(error || !data){ alert('Could not export daily report.'); return; }
+  const rows = [['Employee','Department','Check In','Check Out','Worked Minutes','Status']];
+  data.forEach(r=>rows.push([r.employees?.full_name||'', r.employees?.departments?.name||'', r.check_in?new Date(r.check_in).toLocaleTimeString():'', r.check_out?new Date(r.check_out).toLocaleTimeString():'', r.worked_minutes||'', r.status]));
+  downloadCSV(`daily-attendance-${date}.csv`, rows);
+}
+
+async function exportProfileAttendance(){
+  if(!currentProfileEmployeeId) return;
+  const { data: emp } = await sb.from('employees').select('full_name').eq('id', currentProfileEmployeeId).single();
+  const { data, error } = await sb.from('attendance').select('*').eq('employee_id', currentProfileEmployeeId).order('log_date',{ascending:false});
+  if(error || !data){ alert('Could not export attendance.'); return; }
+  const rows = [['Date','Check In','Check Out','Worked Minutes','Status']];
+  data.forEach(r=>rows.push([r.log_date, r.check_in?new Date(r.check_in).toLocaleString():'', r.check_out?new Date(r.check_out).toLocaleString():'', r.worked_minutes||'', r.status]));
+  downloadCSV(`attendance-${(emp?.full_name||'employee').replace(/\s+/g,'-')}.csv`, rows);
+}
+
+function printCurrentView(){
+  window.print();
+}
+
+async function loadDailyReport(){
+  const dateInput = document.getElementById('dailyReportDate');
+  const date = dateInput.value || new Date().toISOString().slice(0,10);
+  if(!dateInput.value) dateInput.value = date;
+
+  const { data, error } = await sb.from('attendance').select('*, employees(full_name, departments(name))').eq('log_date', date);
+  const tbody = document.getElementById('dailyReportBody');
+  if(error){ tbody.innerHTML = `<tr><td colspan="6" style="color:var(--red);">Failed to load report.</td></tr>`; return; }
+  if(!data || data.length===0){
+    tbody.innerHTML = `<tr><td colspan="6" style="color:var(--text-dim);">No attendance records for this date yet.</td></tr>`;
+    document.getElementById('dailyPresentStat').textContent = '0';
+    document.getElementById('dailyAbsentStat').textContent = '0';
+    document.getElementById('dailyLateStat').textContent = '0';
+    document.getElementById('dailyLeaveStat').textContent = '0';
+    return;
+  }
+  tbody.innerHTML = data.map(r=>`
+    <tr>
+      <td><div class="emp-cell"><div class="emp-avatar">${initials(r.employees?.full_name)}</div><div class="emp-name">${r.employees?.full_name||''}</div></div></td>
+      <td>${r.employees?.departments?.name||'—'}</td>
+      <td>${fmtTime(r.check_in)}</td>
+      <td>${fmtTime(r.check_out)}</td>
+      <td>${r.worked_minutes ? Math.floor(r.worked_minutes/60)+'h '+(r.worked_minutes%60)+'m' : '—'}</td>
+      <td><span class="badge ${badgeClass(r.status)}">${r.status}</span></td>
+    </tr>`).join('');
+
+  document.getElementById('dailyPresentStat').textContent = data.filter(r=>r.status==='Present').length;
+  document.getElementById('dailyAbsentStat').textContent = data.filter(r=>r.status==='Absent').length;
+  document.getElementById('dailyLateStat').textContent = data.filter(r=>r.status==='Late').length;
+  document.getElementById('dailyLeaveStat').textContent = data.filter(r=>r.status==='Leave'||r.status==='Holiday').length;
+}
+
+// ===================== Tracking: Attendance Logs =====================
+async function loadAttendanceLogs(){
+  const from = document.getElementById('attLogsFrom')?.value;
+  const to = document.getElementById('attLogsTo')?.value;
+  const deptId = document.getElementById('attLogsDeptFilter')?.value;
+  const tbody = document.getElementById('attendanceTableBody');
+
+  let query = sb.from('attendance').select('*, employees(full_name, department_id, departments(name))').order('log_date',{ascending:false}).limit(300);
+  if(from) query = query.gte('log_date', from);
+  if(to) query = query.lte('log_date', to);
+  const { data, error } = await query;
+
+  if(error){ tbody.innerHTML = `<tr><td colspan="7" style="color:var(--red);">Failed to load.</td></tr>`; return; }
+  let rows = data || [];
+  if(deptId) rows = rows.filter(r => r.employees?.department_id === deptId);
+
+  if(rows.length===0){
+    tbody.innerHTML = `<tr><td colspan="7" style="color:var(--text-dim);">No attendance records yet — this fills in once the ZKTeco sync script runs (see Settings → Device).</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(r=>`
+    <tr>
+      <td><div class="emp-cell"><div class="emp-avatar">${initials(r.employees?.full_name)}</div><div class="emp-name">${r.employees?.full_name||''}</div></div></td>
+      <td>${r.employees?.departments?.name||'—'}</td>
+      <td>${fmtDateShort(r.log_date)}</td>
+      <td>${fmtTime(r.check_in)}</td>
+      <td>${fmtTime(r.check_out)}</td>
+      <td>${r.worked_minutes ? Math.floor(r.worked_minutes/60)+'h '+(r.worked_minutes%60)+'m' : '—'}</td>
+      <td><span class="badge ${badgeClass(r.status)}">${r.status}</span></td>
+    </tr>`).join('');
+}
+function onOpenAttendance(){ loadAttendanceLogs(); }
+
+// ===================== Tracking: Punches (raw) =====================
+async function loadPunches(){
+  const date = document.getElementById('punchesDate').value;
+  const tbody = document.getElementById('punchesTableBody');
+  if(!date){ tbody.innerHTML = `<tr><td colspan="4" style="color:var(--text-dim);">Pick a date first.</td></tr>`; return; }
+
+  // We don't store raw multi-punch data separately — attendance already summarizes to
+  // first-in/last-out per day. Show those two punches as "IN"/"OUT" rows here.
+  const { data, error } = await sb.from('attendance').select('*, employees(full_name)').eq('log_date', date);
+  if(error){ tbody.innerHTML = `<tr><td colspan="4" style="color:var(--red);">Failed to load.</td></tr>`; return; }
+  if(!data || data.length===0){
+    tbody.innerHTML = `<tr><td colspan="4" style="color:var(--text-dim);">No punches recorded for this date.</td></tr>`;
+    return;
+  }
+  let html = '';
+  data.forEach(r=>{
+    if(r.check_in) html += `<tr><td><div class="emp-cell"><div class="emp-avatar">${initials(r.employees?.full_name)}</div><div class="emp-name">${r.employees?.full_name||''}</div></div></td><td>${fmtDateShort(r.log_date)}</td><td>${fmtTime(r.check_in)}</td><td><span class="badge present">IN</span></td></tr>`;
+    if(r.check_out) html += `<tr><td><div class="emp-cell"><div class="emp-avatar">${initials(r.employees?.full_name)}</div><div class="emp-name">${r.employees?.full_name||''}</div></div></td><td>${fmtDateShort(r.log_date)}</td><td>${fmtTime(r.check_out)}</td><td><span class="badge late">OUT</span></td></tr>`;
+  });
+  tbody.innerHTML = html || `<tr><td colspan="4" style="color:var(--text-dim);">No punches recorded for this date.</td></tr>`;
+}
+function onOpenPunches(){
+  if(!document.getElementById('punchesDate').value){
+    document.getElementById('punchesDate').value = new Date().toISOString().slice(0,10);
+  }
+  loadPunches();
+}
+
+// ===================== Tracking: Corrections =====================
+async function loadCorrections(){
+  const tbody = document.getElementById('correctionsTableBody');
+  const { data, error } = await sb.from('attendance').select('*, employees(full_name)').eq('source','manual').order('log_date',{ascending:false}).limit(100);
+  if(error){ tbody.innerHTML = `<tr><td colspan="6" style="color:var(--red);">Failed to load.</td></tr>`; return; }
+  if(!data || data.length===0){
+    tbody.innerHTML = `<tr><td colspan="6" style="color:var(--text-dim);">No manual corrections yet.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.map(r=>`
+    <tr>
+      <td><div class="emp-cell"><div class="emp-avatar">${initials(r.employees?.full_name)}</div><div class="emp-name">${r.employees?.full_name||''}</div></div></td>
+      <td>${fmtDateShort(r.log_date)}</td>
+      <td>${fmtTime(r.check_in)}</td>
+      <td>${fmtTime(r.check_out)}</td>
+      <td><span class="badge ${badgeClass(r.status)}">${r.status}</span></td>
+      <td><span class="badge leave">Manual</span></td>
+    </tr>`).join('');
+}
+function onOpenCorrections(){ loadCorrections(); populateCorrectionEmployeeSelect(); }
+
+async function populateCorrectionEmployeeSelect(){
+  const sel = document.getElementById('correctionEmpSelect');
+  if(!sel || sel.options.length>1) return;
+  const { data } = await sb.from('employees').select('id, full_name').neq('status','Inactive').order('full_name');
+  sel.innerHTML = '<option value="">Select employee…</option>' + (data||[]).map(e=>`<option value="${e.id}">${e.full_name}</option>`).join('');
+}
+
+function openCorrectionModal(){
+  document.getElementById('correctionDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('correctionCheckIn').value = '';
+  document.getElementById('correctionCheckOut').value = '';
+  populateCorrectionEmployeeSelect();
+  openModal('correctionModal');
+}
+
+async function saveCorrection(){
+  const employee_id = document.getElementById('correctionEmpSelect').value;
+  const log_date = document.getElementById('correctionDate').value;
+  const checkInTime = document.getElementById('correctionCheckIn').value;
+  const checkOutTime = document.getElementById('correctionCheckOut').value;
+  const status = document.getElementById('correctionStatus').value;
+
+  if(!employee_id || !log_date){ alert('Employee and date are required.'); return; }
+
+  const check_in = checkInTime ? `${log_date}T${checkInTime}:00` : null;
+  const check_out = checkOutTime ? `${log_date}T${checkOutTime}:00` : null;
+  let worked_minutes = null;
+  if(check_in && check_out){
+    worked_minutes = Math.round((new Date(check_out) - new Date(check_in)) / 60000);
+  }
+
+  const { error } = await sb.from('attendance').upsert({
+    employee_id, log_date, check_in, check_out, status, worked_minutes, source: 'manual'
+  }, { onConflict: 'employee_id,log_date' });
+
+  if(error){ alert('Could not save correction: ' + error.message); return; }
+  closeModal('correctionModal');
+  loadCorrections();
+}
+
+// ===================== Tracking: Attendance Register (monthly grid) =====================
+async function loadRegister(){
+  const month = parseInt(document.getElementById('registerMonth').value);
+  const year = parseInt(document.getElementById('registerYear').value);
+  const daysInMonth = new Date(year, month, 0).getDate();
+
+  const thead = document.querySelector('#registerTable thead tr');
+  const tbody = document.getElementById('registerTableBody');
+
+  let headerHtml = '<th style="position:sticky;left:0;background:var(--panel);">Employee</th>';
+  for(let d=1; d<=daysInMonth; d++){ headerHtml += `<th style="text-align:center;min-width:34px;">${d}</th>`; }
+  thead.innerHTML = headerHtml;
+
+  const { data: employees } = await sb.from('employees').select('id, full_name').neq('status','Inactive').order('full_name');
+  if(!employees || employees.length===0){
+    tbody.innerHTML = `<tr><td style="color:var(--text-dim);">No active employees.</td></tr>`;
+    return;
+  }
+
+  const from = `${year}-${String(month).padStart(2,'0')}-01`;
+  const to = `${year}-${String(month).padStart(2,'0')}-${String(daysInMonth).padStart(2,'0')}`;
+  const { data: records } = await sb.from('attendance').select('employee_id, log_date, status').gte('log_date', from).lte('log_date', to);
+
+  const byEmpDate = {};
+  (records||[]).forEach(r=>{
+    const day = parseInt(r.log_date.slice(8,10));
+    byEmpDate[r.employee_id] = byEmpDate[r.employee_id] || {};
+    byEmpDate[r.employee_id][day] = r.status;
+  });
+
+  const statusLetter = {Present:'P', Absent:'A', Late:'L', Leave:'W', Holiday:'H'};
+  const statusClass = {P:'present', A:'absent', L:'late', W:'leave', H:'leave'};
+
+  tbody.innerHTML = employees.map(emp=>{
+    let cells = `<td style="position:sticky;left:0;background:var(--panel);"><div class="emp-cell"><div class="emp-avatar">${initials(emp.full_name)}</div><div class="emp-name">${emp.full_name}</div></div></td>`;
+    for(let d=1; d<=daysInMonth; d++){
+      const status = byEmpDate[emp.id]?.[d];
+      const letter = status ? (statusLetter[status]||'-') : '-';
+      const cls = statusClass[letter] || '';
+      cells += `<td style="text-align:center;"><span class="badge ${cls}" style="padding:2px 6px;">${letter}</span></td>`;
+    }
+    return `<tr>${cells}</tr>`;
+  }).join('');
+}
+function onOpenRegister(){ /* user clicks View manually since it's a heavier query */ }
+
+// ===================== Holidays =====================
+async function loadHolidays(){
+  const tbody = document.getElementById('holidaysTableBody');
+  const { data, error } = await sb.from('holidays').select('*').order('holiday_date');
+  if(error){ tbody.innerHTML = `<tr><td colspan="5" style="color:var(--red);">Failed to load.</td></tr>`; return; }
+  if(!data || data.length===0){
+    tbody.innerHTML = `<tr><td colspan="5" style="color:var(--text-dim);">No holidays added yet.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.map(h=>`
+    <tr>
+      <td>${new Date(h.holiday_date).toLocaleDateString('en-US',{day:'numeric',month:'long',year:'numeric'})}</td>
+      <td>${h.name}</td>
+      <td><span class="badge leave">${h.holiday_type}</span></td>
+      <td>${h.description||'—'}</td>
+      <td><button class="btn danger-ghost" onclick="deleteHoliday('${h.id}')">Delete</button></td>
+    </tr>`).join('');
+}
+function onOpenHolidays(){ loadHolidays(); }
+
+function openHolidayModal(){
+  document.getElementById('holidayName').value = '';
+  document.getElementById('holidayDate').value = '';
+  document.getElementById('holidayType').value = 'National';
+  document.getElementById('holidayDescription').value = '';
+  openModal('holidayModal');
+}
+async function saveHoliday(){
+  const name = document.getElementById('holidayName').value.trim();
+  const holiday_date = document.getElementById('holidayDate').value;
+  const holiday_type = document.getElementById('holidayType').value;
+  const description = document.getElementById('holidayDescription').value.trim();
+  if(!name || !holiday_date){ alert('Name and date are required.'); return; }
+
+  const { error } = await sb.from('holidays').insert({ name, holiday_date, holiday_type, description });
+  if(error){ alert('Could not save holiday: ' + error.message); return; }
+  closeModal('holidayModal');
+  loadHolidays();
+}
+async function deleteHoliday(id){
+  if(!confirm('Delete this holiday?')) return;
+  await sb.from('holidays').delete().eq('id', id);
+  loadHolidays();
+}
+
+// ===================== Reports: shared helpers =====================
+const dayNamesShort = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+async function getRosterMap(){
+  // employee_id -> {day_of_week: roster row}
+  const { data } = await sb.from('roster').select('*');
+  const map = {};
+  (data||[]).forEach(r=>{
+    map[r.employee_id] = map[r.employee_id] || {};
+    map[r.employee_id][r.day_of_week] = r;
+  });
+  return map;
+}
+
+function jsDayOfWeek(dateStr){
+  return new Date(dateStr + 'T00:00:00').getDay(); // 0=Sun..6=Sat
+}
+
+// ===================== Report: Present / Absent / Late =====================
+async function loadPalReport(){
+  const from = document.getElementById('palFrom').value;
+  const to = document.getElementById('palTo').value;
+  const tbody = document.getElementById('palReportBody');
+  if(!from || !to){ tbody.innerHTML = `<tr><td colspan="6" style="color:var(--text-dim);">Pick both dates.</td></tr>`; return; }
+
+  const { data: employees } = await sb.from('employees').select('id, full_name, departments(name)').neq('status','Inactive');
+  const { data: records } = await sb.from('attendance').select('employee_id, status').gte('log_date', from).lte('log_date', to);
+
+  const byEmp = {};
+  (records||[]).forEach(r=>{
+    byEmp[r.employee_id] = byEmp[r.employee_id] || {Present:0, Absent:0, Late:0, total:0};
+    byEmp[r.employee_id][r.status] = (byEmp[r.employee_id][r.status]||0) + 1;
+    byEmp[r.employee_id].total++;
+  });
+
+  let totalP=0, totalA=0, totalL=0;
+  const rows = (employees||[]).map(e=>{
+    const s = byEmp[e.id] || {Present:0, Absent:0, Late:0, total:0};
+    totalP += s.Present; totalA += s.Absent; totalL += s.Late;
+    const pct = s.total ? Math.round(((s.Present+s.Late)/s.total)*100) : 0;
+    return {name:e.full_name, dept:e.departments?.name||'—', ...s, pct};
+  });
+
+  document.getElementById('palPresentTotal').textContent = totalP;
+  document.getElementById('palAbsentTotal').textContent = totalA;
+  document.getElementById('palLateTotal').textContent = totalL;
+
+  tbody.innerHTML = rows.length ? rows.map(r=>`
+    <tr><td>${r.name}</td><td>${r.dept}</td><td>${r.Present}</td><td>${r.Absent}</td><td>${r.Late}</td><td>${r.pct}%</td></tr>
+  `).join('') : `<tr><td colspan="6" style="color:var(--text-dim);">No data for this range.</td></tr>`;
+}
+async function exportPalReport(){
+  const from = document.getElementById('palFrom').value, to = document.getElementById('palTo').value;
+  if(!from || !to){ alert('Pick both dates first.'); return; }
+  const { data: employees } = await sb.from('employees').select('id, full_name, departments(name)').neq('status','Inactive');
+  const { data: records } = await sb.from('attendance').select('employee_id, status').gte('log_date', from).lte('log_date', to);
+  const byEmp = {};
+  (records||[]).forEach(r=>{ byEmp[r.employee_id]=byEmp[r.employee_id]||{Present:0,Absent:0,Late:0,total:0}; byEmp[r.employee_id][r.status]=(byEmp[r.employee_id][r.status]||0)+1; byEmp[r.employee_id].total++; });
+  const rows = [['Employee','Department','Present','Absent','Late','% Attendance']];
+  (employees||[]).forEach(e=>{
+    const s = byEmp[e.id] || {Present:0,Absent:0,Late:0,total:0};
+    const pct = s.total ? Math.round(((s.Present+s.Late)/s.total)*100) : 0;
+    rows.push([e.full_name, e.departments?.name||'', s.Present, s.Absent, s.Late, pct+'%']);
+  });
+  downloadCSV(`present-absent-late-${from}-to-${to}.csv`, rows);
+}
+
+// ===================== Report: Overtime =====================
+async function computeOvertimeRows(from, to){
+  const { data: records } = await sb.from('attendance').select('*, employees(full_name)').gte('log_date', from).lte('log_date', to).not('check_out','is',null);
+  const rosterMap = await getRosterMap();
+  const results = [];
+  (records||[]).forEach(r=>{
+    const dow = jsDayOfWeek(r.log_date);
+    const shift = rosterMap[r.employee_id]?.[dow];
+    if(!shift || !shift.end_time || shift.shift_type==='Off' || shift.shift_type==='WeeklyOff') return;
+
+    const checkOut = new Date(r.check_out);
+    let shiftEnd = new Date(r.log_date + 'T' + shift.end_time);
+    if(shift.overnight) shiftEnd.setDate(shiftEnd.getDate()+1);
+
+    const otMinutes = Math.round((checkOut - shiftEnd) / 60000);
+    if(otMinutes > 0){
+      results.push({
+        name: r.employees?.full_name||'', date: r.log_date,
+        shiftEnd: shift.end_time.slice(0,5), checkOut: fmtTime(r.check_out),
+        otMinutes
+      });
+    }
+  });
+  return results;
+}
+async function loadOvertimeReport(){
+  const from = document.getElementById('otFrom').value, to = document.getElementById('otTo').value;
+  const tbody = document.getElementById('overtimeReportBody');
+  if(!from || !to){ tbody.innerHTML = `<tr><td colspan="5" style="color:var(--text-dim);">Pick both dates.</td></tr>`; return; }
+  const rows = await computeOvertimeRows(from, to);
+  tbody.innerHTML = rows.length ? rows.map(r=>`
+    <tr><td>${r.name}</td><td>${fmtDateShort(r.date)}</td><td>${r.shiftEnd}</td><td>${r.checkOut}</td><td>${Math.floor(r.otMinutes/60)}h ${r.otMinutes%60}m</td></tr>
+  `).join('') : `<tr><td colspan="5" style="color:var(--text-dim);">No overtime found for this range.</td></tr>`;
+}
+async function exportOvertimeReport(){
+  const from = document.getElementById('otFrom').value, to = document.getElementById('otTo').value;
+  if(!from || !to){ alert('Pick both dates first.'); return; }
+  const rows = await computeOvertimeRows(from, to);
+  const out = [['Employee','Date','Shift End','Check Out','Overtime (minutes)']];
+  rows.forEach(r=>out.push([r.name, r.date, r.shiftEnd, r.checkOut, r.otMinutes]));
+  downloadCSV(`overtime-${from}-to-${to}.csv`, out);
+}
+
+// ===================== Report: By Department =====================
+async function computeDepartmentReportRows(date){
+  const { data: employees } = await sb.from('employees').select('id, department_id, departments(name)').neq('status','Inactive');
+  const { data: records } = await sb.from('attendance').select('employee_id, status').eq('log_date', date);
+  const statusByEmp = {};
+  (records||[]).forEach(r=>statusByEmp[r.employee_id]=r.status);
+
+  const byDept = {};
+  (employees||[]).forEach(e=>{
+    const deptName = e.departments?.name || 'No department';
+    byDept[deptName] = byDept[deptName] || {total:0, Present:0, Absent:0, Late:0, Leave:0};
+    byDept[deptName].total++;
+    const status = statusByEmp[e.id];
+    if(status === 'Present') byDept[deptName].Present++;
+    else if(status === 'Late') byDept[deptName].Late++;
+    else if(status === 'Leave' || status === 'Holiday') byDept[deptName].Leave++;
+    else byDept[deptName].Absent++;
+  });
+  return byDept;
+}
+async function loadDepartmentReport(){
+  const date = document.getElementById('deptReportDate').value;
+  const tbody = document.getElementById('departmentReportBody');
+  if(!date){ tbody.innerHTML = `<tr><td colspan="6" style="color:var(--text-dim);">Pick a date.</td></tr>`; return; }
+  const byDept = await computeDepartmentReportRows(date);
+  const names = Object.keys(byDept);
+  tbody.innerHTML = names.length ? names.map(name=>{
+    const d = byDept[name];
+    return `<tr><td>${name}</td><td>${d.total}</td><td>${d.Present}</td><td>${d.Absent}</td><td>${d.Late}</td><td>${d.Leave}</td></tr>`;
+  }).join('') : `<tr><td colspan="6" style="color:var(--text-dim);">No employees found.</td></tr>`;
+}
+async function exportDepartmentReport(){
+  const date = document.getElementById('deptReportDate').value;
+  if(!date){ alert('Pick a date first.'); return; }
+  const byDept = await computeDepartmentReportRows(date);
+  const rows = [['Department','Total staff','Present','Absent','Late','On leave']];
+  Object.keys(byDept).forEach(name=>{ const d=byDept[name]; rows.push([name, d.total, d.Present, d.Absent, d.Late, d.Leave]); });
+  downloadCSV(`department-report-${date}.csv`, rows);
+}
+
+// ===================== Report: Department Detail =====================
+async function computeDepartmentDetailRows(deptId, date){
+  const { data: employees } = await sb.from('employees').select('id, full_name, designation').eq('department_id', deptId).neq('status','Inactive');
+  const { data: records } = await sb.from('attendance').select('*').eq('log_date', date);
+  const byEmp = {};
+  (records||[]).forEach(r=>byEmp[r.employee_id]=r);
+  return (employees||[]).map(e=>({ emp:e, record: byEmp[e.id] }));
+}
+async function loadDepartmentDetailReport(){
+  const deptId = document.getElementById('deptDetailSelect').value;
+  const date = document.getElementById('deptDetailDate').value;
+  const tbody = document.getElementById('departmentDetailReportBody');
+  if(!deptId || !date){ tbody.innerHTML = `<tr><td colspan="6" style="color:var(--text-dim);">Pick a department and date.</td></tr>`; return; }
+  const rows = await computeDepartmentDetailRows(deptId, date);
+  tbody.innerHTML = rows.length ? rows.map(({emp,record})=>`
+    <tr>
+      <td><div class="emp-cell"><div class="emp-avatar">${initials(emp.full_name)}</div><div class="emp-name">${emp.full_name}</div></div></td>
+      <td>${emp.designation||'—'}</td>
+      <td>${fmtTime(record?.check_in)}</td>
+      <td>${fmtTime(record?.check_out)}</td>
+      <td>${record?.worked_minutes ? Math.floor(record.worked_minutes/60)+'h '+(record.worked_minutes%60)+'m' : '—'}</td>
+      <td><span class="badge ${badgeClass(record?.status||'Absent')}">${record?.status||'Absent'}</span></td>
+    </tr>`).join('') : `<tr><td colspan="6" style="color:var(--text-dim);">No employees in this department.</td></tr>`;
+}
+async function exportDepartmentDetailReport(){
+  const deptId = document.getElementById('deptDetailSelect').value;
+  const date = document.getElementById('deptDetailDate').value;
+  if(!deptId || !date){ alert('Pick a department and date first.'); return; }
+  const rows = await computeDepartmentDetailRows(deptId, date);
+  const out = [['Employee','Designation','Check In','Check Out','Worked Minutes','Status']];
+  rows.forEach(({emp,record})=>out.push([emp.full_name, emp.designation||'', record?.check_in?new Date(record.check_in).toLocaleString():'', record?.check_out?new Date(record.check_out).toLocaleString():'', record?.worked_minutes||'', record?.status||'Absent']));
+  downloadCSV(`department-detail-${date}.csv`, out);
+}
+
+// ===================== Report: By Shift =====================
+async function computeShiftReportRows(date){
+  const dow = jsDayOfWeek(date);
+  const rosterMap = await getRosterMap();
+  const { data: employees } = await sb.from('employees').select('id').neq('status','Inactive');
+  const { data: records } = await sb.from('attendance').select('employee_id, status').eq('log_date', date);
+  const statusByEmp = {};
+  (records||[]).forEach(r=>statusByEmp[r.employee_id]=r.status);
+
+  const byShift = {Day:{total:0,Present:0,Absent:0,Late:0}, Evening:{total:0,Present:0,Absent:0,Late:0}, Night:{total:0,Present:0,Absent:0,Late:0}, Custom:{total:0,Present:0,Absent:0,Late:0}, Off:{total:0,Present:0,Absent:0,Late:0}};
+  (employees||[]).forEach(e=>{
+    const shift = rosterMap[e.id]?.[dow];
+    const shiftType = shift?.shift_type || 'Off';
+    const key = byShift[shiftType] ? shiftType : 'Off';
+    byShift[key].total++;
+    const status = statusByEmp[e.id];
+    if(status==='Present') byShift[key].Present++;
+    else if(status==='Late') byShift[key].Late++;
+    else if(status && status!=='Absent') { /* leave/holiday, don't count as absent */ }
+    else byShift[key].Absent++;
+  });
+  return byShift;
+}
+async function loadShiftReport(){
+  const date = document.getElementById('shiftReportDate').value;
+  const tbody = document.getElementById('shiftReportBody');
+  if(!date){ tbody.innerHTML = `<tr><td colspan="5" style="color:var(--text-dim);">Pick a date.</td></tr>`; return; }
+  const byShift = await computeShiftReportRows(date);
+  tbody.innerHTML = Object.keys(byShift).filter(k=>byShift[k].total>0).map(k=>{
+    const d = byShift[k];
+    return `<tr><td>${k}</td><td>${d.total}</td><td>${d.Present}</td><td>${d.Absent}</td><td>${d.Late}</td></tr>`;
+  }).join('') || `<tr><td colspan="5" style="color:var(--text-dim);">No roster data found.</td></tr>`;
+}
+async function exportShiftReport(){
+  const date = document.getElementById('shiftReportDate').value;
+  if(!date){ alert('Pick a date first.'); return; }
+  const byShift = await computeShiftReportRows(date);
+  const rows = [['Shift','Total assigned','Present','Absent','Late']];
+  Object.keys(byShift).forEach(k=>{ if(byShift[k].total>0) rows.push([k, byShift[k].total, byShift[k].Present, byShift[k].Absent, byShift[k].Late]); });
+  downloadCSV(`shift-report-${date}.csv`, rows);
+}
+
+// ===================== Report: Shift Roster =====================
+async function computeShiftRosterRows(deptId){
+  let query = sb.from('employees').select('id, full_name, department_id').neq('status','Inactive').order('full_name');
+  const { data: employees } = await query;
+  const filtered = deptId ? (employees||[]).filter(e=>e.department_id===deptId) : (employees||[]);
+  const rosterMap = await getRosterMap();
+  return filtered.map(e=>({ emp: e, roster: rosterMap[e.id] || {} }));
+}
+function rosterCellLabel(r){
+  if(!r || r.shift_type==='Off') return 'Off';
+  if(r.shift_type==='WeeklyOff') return 'Weekly off';
+  return `${r.shift_type}<br><span style="font-size:11px;color:var(--text-dim);">${(r.start_time||'').slice(0,5)}–${(r.end_time||'').slice(0,5)}</span>`;
+}
+async function loadShiftRosterReport(){
+  const deptId = document.getElementById('rosterReportDeptFilter').value;
+  const tbody = document.getElementById('shiftRosterReportBody');
+  const rows = await computeShiftRosterRows(deptId);
+  tbody.innerHTML = rows.length ? rows.map(({emp,roster})=>`
+    <tr>
+      <td><div class="emp-cell"><div class="emp-avatar">${initials(emp.full_name)}</div><div class="emp-name">${emp.full_name}</div></div></td>
+      ${[0,1,2,3,4,5,6].map(d=>`<td style="text-align:center;font-size:12px;">${rosterCellLabel(roster[d])}</td>`).join('')}
+    </tr>`).join('') : `<tr><td colspan="8" style="color:var(--text-dim);">No employees found.</td></tr>`;
+}
+async function exportShiftRosterReport(){
+  const deptId = document.getElementById('rosterReportDeptFilter').value;
+  const rows = await computeShiftRosterRows(deptId);
+  const out = [['Employee','Sun','Mon','Tue','Wed','Thu','Fri','Sat']];
+  rows.forEach(({emp,roster})=>{
+    const cells = [0,1,2,3,4,5,6].map(d=>{
+      const r = roster[d];
+      if(!r || r.shift_type==='Off') return 'Off';
+      if(r.shift_type==='WeeklyOff') return 'Weekly off';
+      return `${r.shift_type} ${(r.start_time||'').slice(0,5)}-${(r.end_time||'').slice(0,5)}`;
+    });
+    out.push([emp.full_name, ...cells]);
+  });
+  downloadCSV('shift-roster.csv', out);
+}
+
+// ===================== Report: Punch In/Out =====================
+async function computePunchInOutRows(from, to){
+  const { data } = await sb.from('attendance').select('*, employees(full_name)').gte('log_date', from).lte('log_date', to).order('log_date',{ascending:false});
+  return data || [];
+}
+async function loadPunchInOutReport(){
+  const from = document.getElementById('punchInOutFrom').value, to = document.getElementById('punchInOutTo').value;
+  const tbody = document.getElementById('punchInOutReportBody');
+  if(!from || !to){ tbody.innerHTML = `<tr><td colspan="4" style="color:var(--text-dim);">Pick both dates.</td></tr>`; return; }
+  const rows = await computePunchInOutRows(from, to);
+  tbody.innerHTML = rows.length ? rows.map(r=>`
+    <tr><td>${r.employees?.full_name||''}</td><td>${fmtDateShort(r.log_date)}</td><td>${fmtTime(r.check_in)}</td><td>${fmtTime(r.check_out)}</td></tr>
+  `).join('') : `<tr><td colspan="4" style="color:var(--text-dim);">No records for this range.</td></tr>`;
+}
+async function exportPunchInOutReport(){
+  const from = document.getElementById('punchInOutFrom').value, to = document.getElementById('punchInOutTo').value;
+  if(!from || !to){ alert('Pick both dates first.'); return; }
+  const rows = await computePunchInOutRows(from, to);
+  const out = [['Employee','Date','First Check-in','Last Check-out']];
+  rows.forEach(r=>out.push([r.employees?.full_name||'', r.log_date, r.check_in?new Date(r.check_in).toLocaleString():'', r.check_out?new Date(r.check_out).toLocaleString():'']));
+  downloadCSV(`punch-in-out-${from}-to-${to}.csv`, out);
+}
+
+// ===================== Report: Missing Out-Punch =====================
+async function computeMissingOutRows(from, to){
+  const { data } = await sb.from('attendance').select('*, employees(full_name)').gte('log_date', from).lte('log_date', to).is('check_out', null).not('check_in','is',null);
+  return data || [];
+}
+async function loadMissingOutReport(){
+  const from = document.getElementById('missingOutFrom').value, to = document.getElementById('missingOutTo').value;
+  const tbody = document.getElementById('missingOutReportBody');
+  if(!from || !to){ tbody.innerHTML = `<tr><td colspan="4" style="color:var(--text-dim);">Pick both dates.</td></tr>`; return; }
+  const rows = await computeMissingOutRows(from, to);
+  tbody.innerHTML = rows.length ? rows.map(r=>`
+    <tr><td>${r.employees?.full_name||''}</td><td>${fmtDateShort(r.log_date)}</td><td>${fmtTime(r.check_in)}</td><td><span class="badge late">Missing checkout</span></td></tr>
+  `).join('') : `<tr><td colspan="4" style="color:var(--text-dim);">No missing checkouts in this range.</td></tr>`;
+}
+async function exportMissingOutReport(){
+  const from = document.getElementById('missingOutFrom').value, to = document.getElementById('missingOutTo').value;
+  if(!from || !to){ alert('Pick both dates first.'); return; }
+  const rows = await computeMissingOutRows(from, to);
+  const out = [['Employee','Date','Check In']];
+  rows.forEach(r=>out.push([r.employees?.full_name||'', r.log_date, r.check_in?new Date(r.check_in).toLocaleString():'']));
+  downloadCSV(`missing-out-punch-${from}-to-${to}.csv`, out);
+}
+
+// ===================== Report: Holiday Attendance =====================
+async function onOpenReportHoliday(){
+  const tbody = document.getElementById('holidayReportBody');
+  const { data: holidays } = await sb.from('holidays').select('*');
+  if(!holidays || holidays.length===0){ tbody.innerHTML = `<tr><td colspan="5" style="color:var(--text-dim);">No holidays set up yet — add some in the Holidays page.</td></tr>`; return; }
+
+  const holidayDates = holidays.map(h=>h.holiday_date);
+  const { data: records } = await sb.from('attendance').select('*, employees(full_name)').in('log_date', holidayDates).not('check_in','is',null);
+
+  if(!records || records.length===0){ tbody.innerHTML = `<tr><td colspan="5" style="color:var(--text-dim);">No one worked on a holiday — good!</td></tr>`; return; }
+
+  const holidayByDate = {};
+  holidays.forEach(h=>holidayByDate[h.holiday_date]=h.name);
+
+  tbody.innerHTML = records.map(r=>`
+    <tr><td>${r.employees?.full_name||''}</td><td>${holidayByDate[r.log_date]||''}</td><td>${fmtDateShort(r.log_date)}</td><td>${fmtTime(r.check_in)}</td><td>${fmtTime(r.check_out)}</td></tr>
+  `).join('');
+}
+
+// ===================== Report: Weekend Attendance =====================
+async function loadWeekendReport(){
+  const from = document.getElementById('weekendFrom').value, to = document.getElementById('weekendTo').value;
+  const tbody = document.getElementById('weekendReportBody');
+  if(!from || !to){ tbody.innerHTML = `<tr><td colspan="5" style="color:var(--text-dim);">Pick both dates.</td></tr>`; return; }
+
+  const { data: records } = await sb.from('attendance').select('*, employees(full_name)').gte('log_date', from).lte('log_date', to).not('check_in','is',null);
+  const rosterMap = await getRosterMap();
+
+  const weekendHits = (records||[]).filter(r=>{
+    const dow = jsDayOfWeek(r.log_date);
+    const shift = rosterMap[r.employee_id]?.[dow];
+    return shift && shift.shift_type === 'WeeklyOff';
+  });
+
+  tbody.innerHTML = weekendHits.length ? weekendHits.map(r=>`
+    <tr><td>${r.employees?.full_name||''}</td><td>${fmtDateShort(r.log_date)}</td><td>${dayNamesShort[jsDayOfWeek(r.log_date)]}</td><td>${fmtTime(r.check_in)}</td><td>${fmtTime(r.check_out)}</td></tr>
+  `).join('') : `<tr><td colspan="5" style="color:var(--text-dim);">No one worked on their weekly off day in this range.</td></tr>`;
+}
+
+// ===================== Report: Employee Sheet =====================
+async function populateEmpSheetSelect(){
+  const sel = document.getElementById('empSheetSelect');
+  if(sel.options.length>1) return;
+  const { data } = await sb.from('employees').select('id, full_name').neq('status','Inactive').order('full_name');
+  sel.innerHTML = '<option value="">Select employee…</option>' + (data||[]).map(e=>`<option value="${e.id}">${e.full_name}</option>`).join('');
+}
+function onOpenReportEmployeeSheet(){ populateEmpSheetSelect(); }
+
+async function loadEmployeeSheet(){
+  const empId = document.getElementById('empSheetSelect').value;
+  const box = document.getElementById('employeeSheetBody');
+  if(!empId){ box.innerHTML = 'Select an employee above.'; return; }
+  box.innerHTML = 'Loading…';
+
+  const [{data:emp}, {data:attendance}, {data:payroll}, {data:advances}, {data:meals}, {data:medical}] = await Promise.all([
+    sb.from('employees').select('*, departments(name)').eq('id', empId).single(),
+    sb.from('attendance').select('status').eq('employee_id', empId),
+    sb.from('payroll').select('*').eq('employee_id', empId).order('period_year',{ascending:false}).limit(1),
+    sb.from('advances').select('amount').eq('employee_id', empId).eq('status','Pending'),
+    sb.from('meal_bills').select('amount').eq('employee_id', empId).eq('status','Unpaid'),
+    sb.from('medical_bills').select('amount').eq('employee_id', empId).eq('status','Unpaid'),
+  ]);
+
+  const presentCount = (attendance||[]).filter(a=>a.status==='Present'||a.status==='Late').length;
+  const absentCount = (attendance||[]).filter(a=>a.status==='Absent').length;
+  const pendingAdvance = (advances||[]).reduce((s,a)=>s+Number(a.amount),0);
+  const unpaidMeal = (meals||[]).reduce((s,a)=>s+Number(a.amount),0);
+  const unpaidMedical = (medical||[]).reduce((s,a)=>s+Number(a.amount),0);
+
+  box.innerHTML = `
+    <div style="display:flex;gap:14px;align-items:center;margin-bottom:16px;">
+      <div class="emp-avatar" style="width:44px;height:44px;">${initials(emp.full_name)}</div>
+      <div>
+        <div style="font-weight:650;font-size:15px;">${emp.full_name}</div>
+        <div class="emp-sub">${emp.designation||''} · ${emp.departments?.name||''}</div>
+      </div>
+    </div>
+    <div class="stat-row" style="grid-template-columns:repeat(3,1fr);">
+      <div class="stat-card"><div class="stat-label">Monthly salary</div><div class="stat-value amber">${fmtTaka(emp.monthly_salary)}</div></div>
+      <div class="stat-card"><div class="stat-label">Total present (all-time)</div><div class="stat-value green">${presentCount}</div></div>
+      <div class="stat-card"><div class="stat-label">Total absent (all-time)</div><div class="stat-value red">${absentCount}</div></div>
+    </div>
+    <div class="stat-row" style="grid-template-columns:repeat(3,1fr);">
+      <div class="stat-card"><div class="stat-label">Pending advances</div><div class="stat-value">${fmtTaka(pendingAdvance)}</div></div>
+      <div class="stat-card"><div class="stat-label">Unpaid meal bills</div><div class="stat-value">${fmtTaka(unpaidMeal)}</div></div>
+      <div class="stat-card"><div class="stat-label">Unpaid medical bills</div><div class="stat-value">${fmtTaka(unpaidMedical)}</div></div>
+    </div>
+    <div style="margin-top:8px;"><button class="btn primary" onclick="openProfile('${empId}')">Open full profile →</button></div>
+  `;
+}
+
+// ===================== Assignments: shared roster grid =====================
+(function(){
+  const st=document.createElement('style');
+  st.textContent='.roster-grid select,.roster-grid input[type=time]{background:var(--bg);border:1px solid var(--line);color:var(--text);padding:7px 10px;border-radius:8px;font-family:inherit;font-size:13px;}';
+  document.head.appendChild(st);
+})();
+const SHIFT_PRESETS={Day:{start:'10:00',end:'20:00'},Evening:{start:'15:00',end:'08:00'},Night:{start:'21:00',end:'08:00'},Off:{start:'',end:''},WeeklyOff:{start:'',end:''}};
+const WEEK_DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+let pendingAssignEmp=null;
+
+function rosterGridHtml(prefix){
+  const rows=[0,1,2,3,4,5,6].map(d=>`<tr>
+    <td style="white-space:nowrap;">${WEEK_DAYS[d]}</td>
+    <td><select id="${prefix}-type-${d}" onchange="applyShiftPreset('${prefix}',${d})">
+      <option value="Day">Day</option><option value="Evening">Evening</option><option value="Night">Night</option>
+      <option value="Custom">Custom</option><option value="Off">Off</option><option value="WeeklyOff">Weekly off</option>
+    </select></td>
+    <td><input type="time" id="${prefix}-start-${d}"></td>
+    <td><input type="time" id="${prefix}-end-${d}"></td>
+  </tr>`).join('');
+  return `<div class="roster-grid" style="overflow-x:auto;"><table><thead><tr><th>Day</th><th>Shift</th><th>Start</th><th>End</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function applyShiftPreset(prefix,d){
+  const type=document.getElementById(`${prefix}-type-${d}`).value;
+  const p=SHIFT_PRESETS[type];
+  if(p){ document.getElementById(`${prefix}-start-${d}`).value=p.start; document.getElementById(`${prefix}-end-${d}`).value=p.end; }
+}
+function setGridDefaults(prefix){
+  for(let d=0;d<7;d++){
+    document.getElementById(`${prefix}-type-${d}`).value = d===5 ? 'WeeklyOff' : 'Day';
+    applyShiftPreset(prefix,d);
+  }
+}
+function fillGridFromRoster(prefix,rows){
+  const byDay={}; rows.forEach(r=>byDay[r.day_of_week]=r);
+  for(let d=0;d<7;d++){
+    const r=byDay[d];
+    if(!r){
+      document.getElementById(`${prefix}-type-${d}`).value='Off';
+      document.getElementById(`${prefix}-start-${d}`).value='';
+      document.getElementById(`${prefix}-end-${d}`).value='';
+      continue;
+    }
+    document.getElementById(`${prefix}-type-${d}`).value=r.shift_type;
+    document.getElementById(`${prefix}-start-${d}`).value=r.start_time?r.start_time.slice(0,5):'';
+    document.getElementById(`${prefix}-end-${d}`).value=r.end_time?r.end_time.slice(0,5):'';
+  }
+}
+function readGrid(prefix){
+  const out=[];
+  for(let d=0;d<7;d++){
+    const type=document.getElementById(`${prefix}-type-${d}`).value;
+    const start=document.getElementById(`${prefix}-start-${d}`).value;
+    const end=document.getElementById(`${prefix}-end-${d}`).value;
+    const off=type==='Off'||type==='WeeklyOff';
+    out.push({
+      day_of_week:d, shift_type:type,
+      start_time: off ? null : (start||null),
+      end_time: off ? null : (end||null),
+      overnight: !off && !!start && !!end && end<=start
+    });
+  }
+  return out;
+}
+async function populateEmployeeSelect(selectId){
+  const sel=document.getElementById(selectId);
+  const keep=sel.value;
+  const {data}=await sb.from('employees').select('id, full_name').neq('status','Inactive').order('full_name');
+  sel.innerHTML='<option value="">Select employee…</option>'+(data||[]).map(e=>`<option value="${e.id}">${e.full_name}</option>`).join('');
+  if(keep) sel.value=keep;
+}
+
+// ----- Shift assignment (single employee) -----
+function openRosterEditor(){
+  pendingAssignEmp=currentProfileEmployeeId;
+  navigateTo('assign-shift','Shift assignment',null);
+}
+async function onOpenAssignShift(){
+  const grid=document.getElementById('assignShiftGrid');
+  if(!grid.innerHTML.trim()) grid.innerHTML=rosterGridHtml('as');
+  await populateEmployeeSelect('assignShiftEmp');
+  if(pendingAssignEmp){
+    document.getElementById('assignShiftEmp').value=pendingAssignEmp;
+    pendingAssignEmp=null;
+  }
+  await loadAssignShift();
+}
+async function loadAssignShift(){
+  const grid=document.getElementById('assignShiftGrid');
+  if(!grid.innerHTML.trim()) grid.innerHTML=rosterGridHtml('as');
+  const empId=document.getElementById('assignShiftEmp').value;
+  if(!empId){ setGridDefaults('as'); return; }
+  const {data}=await sb.from('roster').select('*').eq('employee_id',empId);
+  if(data && data.length) fillGridFromRoster('as',data); else setGridDefaults('as');
+}
+async function saveAssignShift(){
+  const empId=document.getElementById('assignShiftEmp').value;
+  if(!empId){ alert('Please select an employee first.'); return; }
+  const rows=readGrid('as').map(r=>({...r, employee_id:empId}));
+  const {error}=await sb.from('roster').upsert(rows,{onConflict:'employee_id,day_of_week'});
+  if(error){ alert('Could not save roster: '+error.message); return; }
+  alert('Roster saved.');
+}
+
+// ----- Bulk assignment (many employees, same pattern) -----
+async function onOpenAssignBulk(){
+  const grid=document.getElementById('bulkGrid');
+  if(!grid.innerHTML.trim()){ grid.innerHTML=rosterGridHtml('bk'); setGridDefaults('bk'); }
+  const {data}=await sb.from('employees').select('id, full_name, departments(name)').neq('status','Inactive').order('full_name');
+  document.getElementById('bulkEmpList').innerHTML = (data||[]).map(e=>`
+    <label style="display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid var(--line);cursor:pointer;">
+      <input type="checkbox" class="bulk-emp" value="${e.id}" style="width:16px;height:16px;">
+      <span>${e.full_name}</span>
+      <span class="emp-sub" style="margin-left:auto;">${e.departments?.name||''}</span>
+    </label>`).join('') || '<div style="color:var(--text-dim);">No active employees.</div>';
+}
+function toggleBulkAll(on){ document.querySelectorAll('.bulk-emp').forEach(c=>c.checked=on); }
+async function saveBulkAssign(){
+  const ids=[...document.querySelectorAll('.bulk-emp:checked')].map(c=>c.value);
+  if(!ids.length){ alert('Tick at least one employee.'); return; }
+  const pattern=readGrid('bk');
+  const rows=[];
+  ids.forEach(id=>pattern.forEach(p=>rows.push({...p, employee_id:id})));
+  const {error}=await sb.from('roster').upsert(rows,{onConflict:'employee_id,day_of_week'});
+  if(error){ alert('Could not apply: '+error.message); return; }
+  alert(`Roster applied to ${ids.length} employee(s).`);
+}
+
+// ===================== Devices: Device Sync =====================
+async function onOpenDeviceSync(){
+  const ipEl=document.getElementById('dsIp'), lastEl=document.getElementById('dsLast');
+  const statusEl=document.getElementById('dsStatus'), body=document.getElementById('dsHistoryBody');
+  const {data:s}=await sb.from('settings').select('device_ip, device_port').eq('id',1).single();
+  ipEl.value = s?.device_ip ? `${s.device_ip}:${s.device_port||4370}` : 'Not set — go to Settings → ZKTeco device';
+
+  const {data:logs}=await sb.from('sync_log').select('*').order('created_at',{ascending:false}).limit(30);
+  if(!logs || logs.length===0){
+    lastEl.value='No sync has run yet';
+    statusEl.value='Waiting — start START_SYNC.bat on the office PC';
+    body.innerHTML=`<tr><td colspan="4" style="color:var(--text-dim);">No sync history yet.</td></tr>`;
+    return;
+  }
+  const last=logs[0];
+  const mins=Math.round((Date.now()-new Date(last.created_at).getTime())/60000);
+  lastEl.value=`${new Date(last.created_at).toLocaleString()} (${mins} min ago)`;
+  if(last.status==='error') statusEl.value=`Last run failed: ${last.message||'unknown error'}`;
+  else statusEl.value = mins<10 ? 'Connected — syncing normally' : 'Not syncing — last successful run was a while ago';
+  body.innerHTML=logs.map(l=>`<tr>
+    <td>${new Date(l.created_at).toLocaleString()}</td>
+    <td><span class="badge ${l.status==='success'?'present':'absent'}">${l.status}</span></td>
+    <td>${l.records??0}</td>
+    <td>${l.message||'—'}</td></tr>`).join('');
+}
+
+// ===================== Payroll =====================
+function payrollRange(month,year){
+  const last=new Date(year,month,0).getDate();
+  const mm=String(month).padStart(2,'0');
+  return {from:`${year}-${mm}-01`, to:`${year}-${mm}-${String(last).padStart(2,'0')}`};
+}
+function payrollSelection(){
+  return {month:+document.getElementById('plMonth').value, year:+document.getElementById('plYear').value};
+}
+async function onOpenPayroll(){ loadPayrollTable(); }
+
+async function loadPayrollTable(){
+  const {month,year}=payrollSelection();
+  const tbody=document.getElementById('payrollTableBody');
+  const {data,error}=await sb.from('payroll').select('*, employees(full_name, departments(name))').eq('period_month',month).eq('period_year',year);
+  document.getElementById('plMonthLabel').textContent=new Date(year,month-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  if(error){ tbody.innerHTML=`<tr><td colspan="11" style="color:var(--red);">Failed to load payroll.</td></tr>`; return; }
+  const rows=(data||[]).sort((a,b)=>(a.employees?.full_name||'').localeCompare(b.employees?.full_name||''));
+  const net=rows.reduce((s,r)=>s+Number(r.net_pay),0);
+  const ded=rows.reduce((s,r)=>s+Number(r.deduction)+Number(r.advance_deduction)+Number(r.meal_deduction)+Number(r.medical_deduction),0);
+  document.getElementById('plTotalNet').textContent=fmtTaka(net);
+  document.getElementById('plTotalDed').textContent=fmtTaka(ded);
+  if(!rows.length){
+    tbody.innerHTML=`<tr><td colspan="11" style="color:var(--text-dim);">No payslips for this month yet — click "Generate payslips".</td></tr>`;
+    return;
+  }
+  tbody.innerHTML=rows.map(r=>`<tr>
+    <td><div class="emp-cell"><div class="emp-avatar">${initials(r.employees?.full_name)}</div><div class="emp-name">${r.employees?.full_name||''}</div></div></td>
+    <td>${fmtTaka(r.base_salary)}</td>
+    <td>${r.present_days}</td>
+    <td>${r.absent_days}</td>
+    <td>${fmtTaka(r.deduction)}</td>
+    <td>${fmtTaka(r.advance_deduction)}</td>
+    <td>${fmtTaka(r.meal_deduction)}</td>
+    <td>${fmtTaka(r.medical_deduction)}</td>
+    <td><strong>${fmtTaka(r.net_pay)}</strong></td>
+    <td><span class="badge ${r.status==='Paid'?'present':'late'}">${r.status}</span></td>
+    <td>${r.status==='Pending' ? `<button class="btn ghost" onclick="markPayrollPaid('${r.id}','${r.employee_id}',${month},${year})">Mark paid</button>` : ''}</td>
+  </tr>`).join('');
+}
+
+async function generatePayroll(){
+  const {month,year}=payrollSelection();
+  const {to}=payrollRange(month,year);
+  const {from}=payrollRange(month,year);
+
+  const {data:settings}=await sb.from('settings').select('working_days_per_month').eq('id',1).single();
+  const workingDays=settings?.working_days_per_month || 26;
+
+  const {data:emps}=await sb.from('employees').select('id, monthly_salary').neq('status','Inactive');
+  const {data:att}=await sb.from('attendance').select('employee_id, status').gte('log_date',from).lte('log_date',to);
+  const {data:advances}=await sb.from('advances').select('employee_id, amount').eq('status','Pending').lte('date_given',to);
+  const {data:meals}=await sb.from('meal_bills').select('employee_id, amount').eq('status','Unpaid').lte('bill_date',to);
+  const {data:medical}=await sb.from('medical_bills').select('employee_id, amount').eq('status','Unpaid').lte('bill_date',to);
+  const {data:existing}=await sb.from('payroll').select('employee_id, status').eq('period_month',month).eq('period_year',year);
+
+  // never overwrite a payslip that's already marked Paid
+  const paidSet=new Set((existing||[]).filter(p=>p.status==='Paid').map(p=>p.employee_id));
+  const sumFor=(arr,empId)=>(arr||[]).filter(x=>x.employee_id===empId).reduce((s,x)=>s+Number(x.amount),0);
+
+  const rows=[];
+  (emps||[]).forEach(e=>{
+    if(paidSet.has(e.id)) return;
+    const recs=(att||[]).filter(a=>a.employee_id===e.id);
+    const present=recs.filter(a=>a.status==='Present'||a.status==='Late').length;
+    const leave=recs.filter(a=>a.status==='Leave'||a.status==='Holiday').length;
+    const absent=Math.max(0, workingDays-present-leave);
+    const base=Number(e.monthly_salary)||0;
+    const perDay=base/workingDays;
+    const absenceDed=Math.round(absent*perDay);
+    const advDed=Math.round(sumFor(advances,e.id));
+    const mealDed=Math.round(sumFor(meals,e.id));
+    const medDed=Math.round(sumFor(medical,e.id));
+    rows.push({
+      employee_id:e.id, period_month:month, period_year:year,
+      base_salary:base, present_days:present, absent_days:absent,
+      deduction:absenceDed, advance_deduction:advDed, meal_deduction:mealDed, medical_deduction:medDed,
+      net_pay: Math.round(base-absenceDed-advDed-mealDed-medDed),
+      status:'Pending'
+    });
+  });
+
+  if(!rows.length){ alert('Nothing to generate — no active employees, or all of them are already paid for this month.'); return; }
+  const {error}=await sb.from('payroll').upsert(rows,{onConflict:'employee_id,period_month,period_year'});
+  if(error){ alert('Could not generate payslips: '+error.message); return; }
+  alert(`Payslips generated for ${rows.length} employee(s).`);
+  loadPayrollTable();
+}
+
+async function markPayrollPaid(payrollId, empId, month, year){
+  if(!confirm('Mark this payslip as paid? Pending advances and unpaid meal/medical bills up to this month will be marked as settled.')) return;
+  const {to}=payrollRange(month,year);
+  await sb.from('advances').update({status:'Deducted', deduct_from_month:month, deduct_from_year:year}).eq('employee_id',empId).eq('status','Pending').lte('date_given',to);
+  await sb.from('meal_bills').update({status:'Deducted'}).eq('employee_id',empId).eq('status','Unpaid').lte('bill_date',to);
+  await sb.from('medical_bills').update({status:'Reimbursed'}).eq('employee_id',empId).eq('status','Unpaid').lte('bill_date',to);
+  await sb.from('payroll').update({status:'Paid'}).eq('id',payrollId);
+  loadPayrollTable();
+}
+
+
+// ===================== Dashboard =====================
+function onOpenDashboard(){ loadDashboard(); }
+async function loadDashboard(){
+  const today=new Date().toLocaleDateString('en-CA');
+  const now=new Date();
+  document.getElementById('dbDate').textContent=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+
+  const {data:emps}=await sb.from('employees').select('id').neq('status','Inactive');
+  const {data:recs}=await sb.from('attendance').select('*, employees(full_name)').eq('log_date',today);
+  const total=(emps||[]).length;
+  const list=recs||[];
+  const present=list.filter(r=>r.status==='Present').length;
+  const late=list.filter(r=>r.status==='Late').length;
+  const onLeave=list.filter(r=>r.status==='Leave'||r.status==='Holiday').length;
+  const absent=Math.max(0,total-present-late-onLeave);
+
+  document.getElementById('dbPresent').textContent=present+late;
+  document.getElementById('dbPresentSub').textContent=`of ${total} active employees`;
+  document.getElementById('dbAbsent').textContent=absent;
+  document.getElementById('dbAbsentSub').textContent=`${onLeave} on leave / holiday`;
+  document.getElementById('dbLate').textContent=late;
+
+  const m=now.getMonth()+1, y=now.getFullYear();
+  const {data:pay}=await sb.from('payroll').select('net_pay, status').eq('period_month',m).eq('period_year',y);
+  if(!pay || pay.length===0){
+    document.getElementById('dbPayroll').textContent='—';
+    document.getElementById('dbPayrollSub').textContent='Not generated yet — open Payroll';
+  } else {
+    const net=pay.reduce((s,p)=>s+Number(p.net_pay),0);
+    const paid=pay.filter(p=>p.status==='Paid').length;
+    document.getElementById('dbPayroll').textContent=fmtTaka(net);
+    document.getElementById('dbPayrollSub').textContent=`${pay.length} payslips — ${paid} paid`;
+  }
+
+  const body=document.getElementById('dbLiveBody');
+  if(list.length===0){
+    body.innerHTML=`<tr><td colspan="4" style="color:var(--text-dim);">No attendance recorded for today yet. It appears here once the device sync runs.</td></tr>`;
+    return;
+  }
+  const sorted=[...list].sort((a,b)=>String(b.check_in||'').localeCompare(String(a.check_in||'')));
+  body.innerHTML=sorted.slice(0,20).map(r=>`<tr>
+    <td><div class="emp-cell"><div class="emp-avatar">${initials(r.employees?.full_name)}</div><div class="emp-name">${r.employees?.full_name||''}</div></div></td>
+    <td>${fmtTime(r.check_in)}</td>
+    <td>${fmtTime(r.check_out)}</td>
+    <td><span class="badge ${badgeClass(r.status)}">${r.status}</span></td>
+  </tr>`).join('');
+}
+
+// ===================== Leave =====================
+function onOpenLeave(){ loadLeave(); }
+async function loadLeave(){
+  const tbody=document.getElementById('leaveTableBody');
+  const {data,error}=await sb.from('leave_requests').select('*, employees(full_name)').order('from_date',{ascending:false}).limit(200);
+  if(error){ tbody.innerHTML=`<tr><td colspan="7" style="color:var(--red);">Failed to load leave.</td></tr>`; return; }
+  if(!data || data.length===0){ tbody.innerHTML=`<tr><td colspan="7" style="color:var(--text-dim);">No leave requests yet.</td></tr>`; return; }
+  const cls={Pending:'late',Approved:'present',Rejected:'absent'};
+  tbody.innerHTML=data.map(r=>`<tr>
+    <td><div class="emp-cell"><div class="emp-avatar">${initials(r.employees?.full_name)}</div><div class="emp-name">${r.employees?.full_name||''}</div></div></td>
+    <td>${r.leave_type}</td>
+    <td>${fmtDateShort(r.from_date)}</td>
+    <td>${fmtDateShort(r.to_date)}</td>
+    <td>${r.days}</td>
+    <td><span class="badge ${cls[r.status]||'late'}">${r.status}</span></td>
+    <td>${r.status==='Pending' ? `<button class="btn ghost" onclick="setLeaveStatus('${r.id}','Approved')">Approve</button><button class="btn danger-ghost" onclick="setLeaveStatus('${r.id}','Rejected')">Reject</button>` : ''}</td>
+  </tr>`).join('');
+}
+async function openLeaveModal(){
+  await populateEmployeeSelect('leaveEmp');
+  const today=new Date().toLocaleDateString('en-CA');
+  document.getElementById('leaveFrom').value=today;
+  document.getElementById('leaveTo').value=today;
+  document.getElementById('leaveReason').value='';
+  document.getElementById('leaveInitialStatus').value='Pending';
+  openModal('leaveModal');
+}
+async function saveLeave(){
+  const employee_id=document.getElementById('leaveEmp').value;
+  const from_date=document.getElementById('leaveFrom').value;
+  const to_date=document.getElementById('leaveTo').value;
+  if(!employee_id||!from_date||!to_date){ alert('Employee, from and to dates are required.'); return; }
+  const days=Math.round((new Date(to_date+'T00:00:00')-new Date(from_date+'T00:00:00'))/86400000)+1;
+  if(days<1){ alert('"To" date must be on or after "From" date.'); return; }
+  const {error}=await sb.from('leave_requests').insert({
+    employee_id, leave_type:document.getElementById('leaveType').value,
+    from_date, to_date, days, status:document.getElementById('leaveInitialStatus').value,
+    reason:document.getElementById('leaveReason').value.trim()
+  });
+  if(error){ alert('Could not save leave: '+error.message); return; }
+  closeModal('leaveModal');
+  loadLeave();
+}
+async function setLeaveStatus(id,status){
+  const {data:lr,error}=await sb.from('leave_requests').update({status}).eq('id',id).select().single();
+  if(error){ alert('Could not update: '+error.message); return; }
+  if(status==='Approved'){
+    const dates=[];
+    for(let d=new Date(lr.from_date+'T00:00:00'); d<=new Date(lr.to_date+'T00:00:00'); d.setDate(d.getDate()+1)){
+      dates.push(d.toLocaleDateString('en-CA'));
+    }
+    const {data:existing}=await sb.from('attendance').select('log_date').eq('employee_id',lr.employee_id).in('log_date',dates);
+    const have=new Set((existing||[]).map(x=>x.log_date));
+    const rows=dates.filter(x=>!have.has(x)).map(x=>({employee_id:lr.employee_id, log_date:x, status:'Leave', source:'manual'}));
+    if(rows.length){ await sb.from('attendance').insert(rows); }
+  }
+  loadLeave();
+}
+
+// ===================== Theme =====================
+let currentTheme = 'dark';
+function applyTheme(theme){
+  currentTheme = theme;
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('themeIconDark').style.display = theme === 'dark' ? 'block' : 'none';
+  document.getElementById('themeIconLight').style.display = theme === 'light' ? 'block' : 'none';
+}
+function toggleTheme(){
+  applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+}
+if(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches){
+  applyTheme('light');
+}
+
+// ===================== Auth =====================
+async function doLogin(){
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const errBox = document.getElementById('loginError');
+  const btn = document.getElementById('loginBtn');
+  errBox.classList.remove('show');
+
+  if(!email || !password){
+    errBox.textContent = 'Please enter both email and password.';
+    errBox.classList.add('show');
+    return;
+  }
+
+  btn.textContent = 'Signing in…';
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  btn.textContent = 'Sign in';
+
+  if(error){
+    errBox.textContent = 'Incorrect email or password.';
+    errBox.classList.add('show');
+    return;
+  }
+  showApp(data.user);
+}
+
+async function doLogout(){
+  await sb.auth.signOut();
+  document.getElementById('appRoot').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginEmail').value = '';
+  document.getElementById('loginPassword').value = '';
+}
+
+function showApp(user){
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appRoot').style.display = 'flex';
+  document.getElementById('currentUserLabel').textContent = user?.email || '';
+  loadDepartments();
+  loadEmployees();
+  loadSettings();
+  loadDashboard();
+  if(!window._autoRefresh){
+    window._autoRefresh = setInterval(()=>{
+      loadSettings();
+      loadDashboard();
+      if(document.getElementById('view-device-sync')?.classList.contains('active')) onOpenDeviceSync();
+    }, 60000);
+  }
+}
+
+// ===================== Settings (device + attendance rules) =====================
+async function loadSettings(){
+  const { data, error } = await sb.from('settings').select('*').eq('id', 1).single();
+  if(error || !data) return;
+
+  document.getElementById('deviceIpInput').value = data.device_ip || '';
+  document.getElementById('devicePortInput').value = data.device_port || 4370;
+  document.getElementById('deviceModelInput').value = data.device_model || '';
+  document.getElementById('officeStartInput').value = data.office_start_time ? data.office_start_time.slice(0,5) : '09:00';
+  document.getElementById('lateGraceInput').value = data.late_grace_minutes ?? 15;
+  document.getElementById('workingDaysInput').value = data.working_days_per_month ?? 26;
+
+  updateDeviceStatus(data);
+}
+
+async function updateDeviceStatus(settingsRow){
+  const dot = document.getElementById('deviceStatusDot');
+  const text = document.getElementById('deviceStatusText');
+  const sidebarDot = document.querySelector('.device-status .dot');
+  const sidebarText = document.querySelector('.device-status');
+
+  if(!settingsRow?.device_ip){
+    dot.className = 'dot offline';
+    text.textContent = 'No device IP saved yet — enter it below and click Save, then run the sync script at the office.';
+    if(sidebarDot){ sidebarDot.className = 'dot offline'; }
+    if(sidebarText){ sidebarText.innerHTML = '<span class="dot offline"></span> Device: Not configured — see Settings'; }
+    return;
+  }
+
+  // Check the most recent attendance sync to infer "last seen" status
+  const { data: lastSync } = await sb.from('sync_log').select('created_at,status,message').order('created_at',{ascending:false}).limit(1).single();
+
+  if(!lastSync){
+    dot.className = 'dot offline';
+    text.textContent = `Device IP saved (${settingsRow.device_ip}), but no sync has happened yet. Run the sync script on the office PC.`;
+    if(sidebarDot) sidebarDot.className = 'dot offline';
+    if(sidebarText) sidebarText.innerHTML = `<span class="dot offline"></span> Device: ${settingsRow.device_ip} — Never synced`;
+    return;
+  }
+
+  const minutesAgo = (Date.now() - new Date(lastSync.created_at).getTime()) / 60000;
+  if(minutesAgo < 10){
+    dot.className = 'dot';
+    text.textContent = `Last synced ${Math.round(minutesAgo)} minute(s) ago from ${settingsRow.device_ip} — sync script appears to be running.`;
+    if(sidebarDot) sidebarDot.className = 'dot';
+    if(sidebarText) sidebarText.innerHTML = `<span class="dot"></span> Device: ${settingsRow.device_ip} — Synced recently`;
+  } else {
+    dot.className = 'dot offline';
+    const hoursAgo = Math.round(minutesAgo/60);
+    text.textContent = `Last synced ${hoursAgo>0 ? hoursAgo+' hour(s)' : Math.round(minutesAgo)+' minute(s)'} ago from ${settingsRow.device_ip} — sync script may not be running right now.`;
+    if(sidebarDot) sidebarDot.className = 'dot offline';
+    if(sidebarText) sidebarText.innerHTML = `<span class="dot offline"></span> Device: ${settingsRow.device_ip} — Not syncing`;
+  }
+}
+
+async function saveDeviceSettings(){
+  const device_ip = document.getElementById('deviceIpInput').value.trim();
+  const device_port = parseInt(document.getElementById('devicePortInput').value) || 4370;
+  const device_model = document.getElementById('deviceModelInput').value.trim();
+
+  const { error } = await sb.from('settings').update({ device_ip, device_port, device_model }).eq('id', 1);
+  if(error){ alert('Could not save: ' + error.message); return; }
+  alert('Saved. Now update the device_config.txt (via SETUP.bat) on the office PC to match this IP, then run the sync script.');
+  loadSettings();
+}
+
+async function saveAttendanceRules(){
+  const office_start_time = document.getElementById('officeStartInput').value || '09:00';
+  const late_grace_minutes = parseInt(document.getElementById('lateGraceInput').value) || 15;
+  const working_days_per_month = parseInt(document.getElementById('workingDaysInput').value) || 26;
+
+  const { error } = await sb.from('settings').update({ office_start_time, late_grace_minutes, working_days_per_month }).eq('id', 1);
+  if(error){ alert('Could not save: ' + error.message); return; }
+  alert('Attendance rules saved.');
+}
+
+// ===================== init =====================
+window.addEventListener('DOMContentLoaded', async ()=>{
+  const { data: { session } } = await sb.auth.getSession();
+  if(session?.user){
+    showApp(session.user);
+  } else {
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('appRoot').style.display = 'none';
+  }
+});
+
+function navigateTo(viewName, label, clickedBtn){
+  const targetView = document.getElementById('view-'+viewName);
+  if(!targetView){
+    console.warn('View not built yet:', viewName);
+    return;
+  }
+  document.querySelectorAll('.nav-item, .nav-subitem').forEach(b=>b.classList.remove('active'));
+  if(clickedBtn) clickedBtn.classList.add('active');
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  targetView.classList.add('active');
+  document.getElementById('pageTitle').textContent = label;
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarBackdrop').classList.remove('open');
+
+  // run any page-specific loader if one exists
+  const loaderName = 'onOpen' + viewName.replace(/(^|-)([a-z])/g, (m,pre,c)=>c.toUpperCase());
+  if(typeof window[loaderName] === 'function'){ window[loaderName](); }
+}
+
+document.querySelectorAll('.nav-item[data-view]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    navigateTo(btn.dataset.view, btn.textContent.trim(), btn);
+  });
+});
+document.querySelectorAll('.nav-subitem[data-view]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    navigateTo(btn.dataset.view, btn.textContent.trim(), btn);
+  });
+});
+function toggleNavGroup(groupId){
+  document.getElementById(groupId).classList.toggle('collapsed');
+}
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarBackdrop').classList.toggle('open');
+}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(ov=>{
+  ov.addEventListener('click',e=>{ if(e.target===ov) ov.classList.remove('open'); });
+});
+function fakeSync(){
+  const btn=event.currentTarget;
+  const label=btn.querySelector('.sync-label');
+  const original=label?label.textContent:btn.innerHTML;
+  btn.classList.add('syncing');
+  if(label){label.textContent='Syncing…';}else{btn.innerHTML='Syncing…';}
+  setTimeout(()=>{
+    btn.classList.remove('syncing');
+    if(label){label.textContent=original;}else{btn.innerHTML=original;}
+  },1200);
+}
+</script>
+</body>
+</html>
