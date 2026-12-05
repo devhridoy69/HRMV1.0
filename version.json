@@ -1,4 +1,4 @@
 {
-  "version": "1.0.1",
-  "notes": "Rebranded to AmarHRM Solution with logo and Ayan Technology credit"
+  "version": "1.0.2",
+  "notes": "Added database-backed user authentication and Change Password in Settings"
 }

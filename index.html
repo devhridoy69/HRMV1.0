@@ -1661,7 +1661,7 @@ select:focus, .input-date:focus, input[type="date"]:focus{
       </div>
     </div>
     <div class="login-title">Sign in to workspace</div>
-    <div class="login-sub">Authorized HR and administration staff only</div>
+    <div class="login-sub">Default: admin@local / admin123</div>
     <div class="login-error" id="loginError"></div>
     <div class="field" style="margin-bottom:14px;">
       <label for="loginEmail">Work email</label>
@@ -2558,6 +2558,19 @@ select:focus, .input-date:focus, input[type="date"]:focus{
         </div>
 
         <div class="panel">
+          <div class="panel-head"><h2>Account security</h2></div>
+          <div class="modal-body">
+            <div class="field"><label>Current password</label><input id="curPasswordInput" type="password" placeholder="Enter current password"></div>
+            <div class="field-row">
+              <div class="field"><label>New password</label><input id="newPasswordInput" type="password" placeholder="At least 4 characters"></div>
+              <div class="field"><label>Confirm new password</label><input id="confirmPasswordInput" type="password" placeholder="Re-enter new password"></div>
+            </div>
+            <div class="hint">Password is saved in the local database (hrm_local.db) and applies across all office PCs.</div>
+            <button class="btn primary" style="align-self:flex-start;" onclick="changeAccountPassword()">Update password</button>
+          </div>
+        </div>
+
+        <div class="panel">
           <div class="panel-head"><h2>Software updates (GitHub)</h2></div>
           <div class="modal-body">
             <div class="field-row">
@@ -3012,9 +3025,20 @@ function createLocalClient(){
         const saved = localStorage.getItem('hrm_local_user');
         return { data: { session: saved ? { user: { email: saved } } : { user: { email: 'admin@local' } } } };
       },
-      async signInWithPassword({ email }){
-        localStorage.setItem('hrm_local_user', email || 'admin@local');
-        return { data: { user: { email: email || 'admin@local' } }, error: null };
+      async signInWithPassword({ email, password }){
+        try{
+          const res = await fetch('/api/auth/login', {
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ email, password })
+          });
+          const out = await res.json();
+          if(!out.ok) return { data: { user: null }, error: { message: out.message || 'Invalid credentials' } };
+          localStorage.setItem('hrm_local_user', out.user.email);
+          return { data: { user: out.user }, error: null };
+        }catch(err){
+          return { data: { user: null }, error: { message: err.message } };
+        }
       },
       async signOut(){
         localStorage.removeItem('hrm_local_user');
@@ -4946,6 +4970,37 @@ async function saveAttendanceRules(){
   const { error } = await sb.from('settings').update({ office_start_time, late_grace_minutes, working_days_per_month }).eq('id', 1);
   if(error){ showToast('Could not save rules', error.message, {type:'error'}); return; }
   showToast('Attendance rules saved', `${working_days_per_month} working days · ${late_grace_minutes} min grace.`);
+}
+
+async function changeAccountPassword(){
+  const email = localStorage.getItem('hrm_local_user') || 'admin@local';
+  const current_password = document.getElementById('curPasswordInput')?.value || '';
+  const new_password = document.getElementById('newPasswordInput')?.value || '';
+  const confirm_password = document.getElementById('confirmPasswordInput')?.value || '';
+  if(!current_password || !new_password){
+    showToast('Missing fields', 'Enter both current and new password.', {type:'error'});
+    return;
+  }
+  if(new_password !== confirm_password){
+    showToast('Mismatch', 'New password and confirmation do not match.', {type:'error'});
+    return;
+  }
+  try{
+    const res = await fetch('/api/auth/change-password', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ email, current_password, new_password })
+    });
+    const out = await res.json();
+    if(out.ok){
+      ['curPasswordInput','newPasswordInput','confirmPasswordInput'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+      showToast('Password updated', 'Your new password is saved in the database.');
+    }else{
+      showToast('Could not update', out.message || 'Check your current password.', {type:'error'});
+    }
+  }catch(e){
+    showToast('Error', e.message, {type:'error'});
+  }
 }
 
 // ===================== GitHub Auto-Update =====================

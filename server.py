@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import sqlite3
@@ -157,6 +158,13 @@ def init_db():
             message TEXT DEFAULT ''
         );
 
+        CREATE TABLE IF NOT EXISTS users (
+            id TEXT PRIMARY KEY,
+            email TEXT NOT NULL UNIQUE,
+            password_hash TEXT NOT NULL,
+            role TEXT DEFAULT 'admin'
+        );
+
         INSERT OR IGNORE INTO settings (id, device_ip, device_port, office_start_time, late_grace_minutes, working_days_per_month)
         VALUES (1, '', 4370, '09:00', 15, 26);
         """
@@ -167,6 +175,12 @@ def init_db():
         conn.commit()
     except Exception:
         pass
+    default_hash = hashlib.sha256("admin123".encode("utf-8")).hexdigest()
+    conn.execute(
+        "INSERT OR IGNORE INTO users (id, email, password_hash, role) VALUES (?, ?, ?, ?)",
+        ("default-admin", "admin@local", default_hash, "admin"),
+    )
+    conn.commit()
     conn.close()
 
 
@@ -569,6 +583,40 @@ class HRMHandler(SimpleHTTPRequestHandler):
 
         if parsed.path == "/api/apply-update":
             self._send_json(apply_github_update())
+            return
+
+        if parsed.path == "/api/auth/login":
+            email = (payload.get("email") or "").strip().lower()
+            pw = payload.get("password") or ""
+            pw_hash = hashlib.sha256(pw.encode("utf-8")).hexdigest()
+            conn = get_db()
+            row = conn.execute("SELECT id, email, role FROM users WHERE lower(email) = ? AND password_hash = ?", (email, pw_hash)).fetchone()
+            conn.close()
+            if row:
+                self._send_json({"ok": True, "user": {"id": row["id"], "email": row["email"], "role": row["role"]}})
+            else:
+                self._send_json({"ok": False, "message": "Incorrect email or password."})
+            return
+
+        if parsed.path == "/api/auth/change-password":
+            email = (payload.get("email") or "admin@local").strip().lower()
+            current_pw = payload.get("current_password") or ""
+            new_pw = payload.get("new_password") or ""
+            if len(new_pw) < 4:
+                self._send_json({"ok": False, "message": "New password must be at least 4 characters."})
+                return
+            cur_hash = hashlib.sha256(current_pw.encode("utf-8")).hexdigest()
+            new_hash = hashlib.sha256(new_pw.encode("utf-8")).hexdigest()
+            conn = get_db()
+            row = conn.execute("SELECT id FROM users WHERE lower(email) = ? AND password_hash = ?", (email, cur_hash)).fetchone()
+            if not row:
+                conn.close()
+                self._send_json({"ok": False, "message": "Current password is incorrect."})
+                return
+            conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (new_hash, row["id"]))
+            conn.commit()
+            conn.close()
+            self._send_json({"ok": True, "message": "Password updated successfully."})
             return
 
         self._send_json({"error": "Not found"}, code=404)
